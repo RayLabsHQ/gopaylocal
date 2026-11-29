@@ -64,6 +64,14 @@ async function answer(
   if (path === `${team}/billing`) return json({ data: scenario.billing ?? demo.billing });
   if (path === `${team}/campaigns` && method === "GET") return json({ data: demo.campaigns });
   if (path === `${team}/products` && method === "GET") return json({ data: demo.products });
+  const productMatch = path.match(new RegExp(`^${team}/products/([^/]+)$`));
+  if (productMatch && method === "GET") {
+    const found = demo.products.find((p) => p.id === productMatch[1]);
+    return found ? json({ data: found }) : json({ error: "Not found" }, 404);
+  }
+  if (path === `${team}/fx-rates`) return json({ data: demo.fxRates });
+  if (path === `${team}/parity-groups` && method === "GET") return json({ data: demo.parityGroups });
+  if (path === "/v1/pricing/pro") return json(demo.proPrice);
   if (path === `${team}/analytics/overview`) return json({ data: demo.overview });
   if (path === `${team}/analytics/by-country`) return json({ data: demo.byCountry });
   if (path === `${team}/api-keys` && method === "GET") return json({ data: demo.apiKeys });

@@ -2,6 +2,9 @@
 // account: the repository is public and the images go into the docs and the
 // README. Ids, names and addresses are invented; emails use example.com.
 
+import type { FxRatesView } from "../../packages/shared/src/currency/fx.ts";
+import { FIXTURE_RATES_2026_11_18 } from "../../packages/shared/src/currency/fx-test-fixture.ts";
+
 export const ORG_ID = "org_demo";
 
 const created = (date: string) => ({ createdAt: date, updatedAt: date });
@@ -148,7 +151,7 @@ const campaign = (id: string, name: string, productId: string, integrationId: st
 });
 
 export const campaigns = [
-  campaign("camp_pro", "Pro plan, launch pricing", "prod_pro", dodo.id),
+  { ...campaign("camp_pro", "Pro plan, launch pricing", "prod_pro", dodo.id), charmPricingStrategy: "region_aware" },
   { ...campaign("camp_pro_b", "Pro plan, 45% max", "prod_pro", dodo.id), maxDiscountPercent: 45 },
   { ...campaign("camp_team", "Team plan", "prod_team", dodo.id), discountDelivery: "auto_apply" },
   { ...campaign("camp_course", "Pricing course", "prod_course", gumroad.id), status: "paused" },
@@ -218,6 +221,34 @@ export const products = [
   product("prod_course", "Pricing course", 149),
   product("prod_templates", "Template pack", 39),
 ];
+
+// ── Banner editor preview ────────────────────────────────────────────────────
+
+/**
+ * GET /fx-rates: the shared test fixture's rates (a public feed's 2026-11-18 rates),
+ * dated today, because localPricing() ignores rates more than 96 hours old and the
+ * preview would then show no prices.
+ */
+export const fxRates: FxRatesView = {
+  available: true,
+  fx: {
+    v: 1,
+    base: "USD",
+    asOf: new Date().toISOString().slice(0, 10),
+    fetchedAt: new Date().toISOString(),
+    source: "primary",
+    rates: { ...FIXTURE_RATES_2026_11_18 },
+    held: [],
+  },
+};
+
+/** GET /parity-groups: none of its own, so a Group campaign uses the five default tiers. */
+export const parityGroups: unknown[] = [];
+
+/** GET /v1/pricing/pro: a visitor who pays the list price (PLAN_PRICES_USD.pro). */
+export const proPrice = {
+  data: { country: "US", countryName: "United States", listPrice: 19, listCurrency: "USD", offer: null },
+};
 
 // ── Overview ─────────────────────────────────────────────────────────────────
 
