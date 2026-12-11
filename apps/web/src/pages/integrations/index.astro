@@ -1,0 +1,90 @@
+---
+import SwissLayout from '../../layouts/SwissLayout.astro';
+import ComparisonTable from '../../components/landing/ComparisonTable.astro';
+import FinalCTASection from '../../components/landing/FinalCTASection.astro';
+import { Button } from '../../components/ui/button';
+import { CTA_SUBTITLE } from '@/lib/comparison-data';
+import { integrationList } from '@/lib/integration-data';
+
+const rows = integrationList.map((i) => ({
+  label: i.name,
+  cells: [i.overview.creates, i.exampleCode, i.overview.testMode, i.overview.productImport],
+}));
+const renewals = integrationList.filter((i) => i.renewals).map((i) => i.name);
+const renewalsList = `${renewals.slice(0, -1).join(', ')} and ${renewals.at(-1)}`;
+---
+
+<SwissLayout
+  title={`PPP pricing for ${integrationList.length} payment platforms | GoPayLocal`}
+  description={`GoPayLocal creates purchasing power parity discount codes in ${integrationList.map((i) => i.name).join(', ')}. Each visitor sees the code for their country.`}
+>
+  <section class="pt-24 pb-16">
+    <div class="max-w-7xl mx-auto px-6 md:px-20">
+      <div class="flex items-center gap-2 mb-6">
+        <span class="h-2 w-2 bg-accent-500 inline-block"></span>
+        <span class="text-sm font-medium text-text-secondary">Integrations</span>
+      </div>
+      <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-2px] leading-[1.05]">
+        PPP pricing for {integrationList.length} payment platforms
+      </h1>
+      <p class="mt-6 text-base sm:text-lg text-text-secondary leading-[1.7] max-w-2xl">
+        GoPayLocal creates the discount codes in your account. Visitors copy the code for their country from the banner, or
+        your checkout applies it for them.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <Button href="https://app.gopaylocal.com" variant="primary" size="md" client:load>
+          Start Free
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </Button>
+        <Button href="https://docs.gopaylocal.com/integrations/overview" variant="secondary" size="md" client:load>
+          Integration docs
+        </Button>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-border">
+    <div class="max-w-7xl mx-auto px-6 py-16 md:px-20">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {integrationList.map((integration) => (
+          <a
+            href={`/integrations/${integration.slug}`}
+            class="group flex flex-col gap-4 border border-border bg-bg-surface p-5 sm:p-6 no-underline transition-colors duration-200 hover:border-accent-500"
+          >
+            <div class="flex h-9 items-end"><img src={`/logos/wordmarks/${integration.logo}.svg`} alt={integration.name} class={`${integration.logoClass} w-full max-w-[140px] object-contain object-left`} /></div>
+            <div>
+              <p class="font-display text-base font-semibold text-text-primary">PPP pricing for {integration.name}</p>
+              <p class="mt-1 text-sm text-text-muted transition-colors duration-200 group-hover:text-text-secondary">{integration.overview.creates}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-border bg-bg-surface">
+    <div class="max-w-7xl mx-auto px-6 py-16 md:py-24 md:px-20">
+      <h2 class="font-display text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-text-primary">Side by side</h2>
+      <p class="mt-4 max-w-prose text-base text-text-secondary leading-relaxed">
+        Every code is a percentage discount. GoPayLocal doesn't restrict codes to the campaign's product, set an expiry
+        date or limit how many times a code can be used. On subscriptions, {renewalsList} codes keep applying to renewals.
+      </p>
+      <div class="mt-10">
+        <ComparisonTable
+          caption="What GoPayLocal creates in each payment platform"
+          corner="Platform"
+          columns={['GoPayLocal creates', 'Example code', 'Test mode', 'Product import']}
+          rows={rows}
+        />
+      </div>
+      <p class="mt-10 text-base text-text-secondary">
+        Using another payment platform?
+        <a href="https://github.com/RayLabsHQ/gopaylocal/issues" class="font-medium text-text-primary underline underline-offset-4">Open an issue on GitHub</a>.
+      </p>
+    </div>
+  </section>
+
+  <FinalCTASection title={`One script tag.\nYour payment platform.`} subtitle={CTA_SUBTITLE} dark={false} />
+</SwissLayout>

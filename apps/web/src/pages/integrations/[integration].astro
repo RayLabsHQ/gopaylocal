@@ -1,0 +1,22 @@
+---
+import SwissLayout from '../../layouts/SwissLayout.astro';
+import IntegrationPage from '../../components/landing/IntegrationPage.astro';
+import { integrationList, type Integration } from '@/lib/integration-data';
+
+export function getStaticPaths() {
+  return integrationList.map((integration) => ({ params: { integration: integration.slug }, props: { integration } }));
+}
+
+interface Props {
+  integration: Integration;
+}
+
+const { integration } = Astro.props;
+---
+
+<SwissLayout
+  title={`PPP pricing for ${integration.name}: country discounts with ${integration.codes} | GoPayLocal`}
+  description={`Add purchasing power parity pricing to ${integration.name}. GoPayLocal shows each visitor a discount for their country and creates the matching ${integration.name} ${integration.codes}. Open source, free to start.`}
+>
+  <IntegrationPage integration={integration} />
+</SwissLayout>

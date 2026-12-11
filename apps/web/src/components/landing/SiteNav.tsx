@@ -25,8 +25,8 @@ const useCases = [
   { icon: <Terminal className="h-4 w-4" />, title: 'Developer Tools', description: 'Grow your dev community', href: '/use-cases/developer-tools' },
 ];
 
-// `slug` is the docs page slug; `logoSlug` is the local logo filename where
-// the two differ (the dodo-payments page uses dodo.svg).
+// `slug` is the /integrations/ page slug; `logoSlug` is the local logo filename
+// where the two differ (the dodo-payments page uses dodo.svg).
 const integrations = [
   { name: 'Stripe', slug: 'stripe', logoSlug: 'stripe', desc: 'Coupons API' },
   { name: 'Paddle', slug: 'paddle', logoSlug: 'paddle', desc: 'Discounts API' },
@@ -83,7 +83,7 @@ export function SiteNav() {
                 {integrations.map((i) => (
                   <a
                     key={i.name}
-                    href={`https://docs.gopaylocal.com/integrations/${i.slug}`}
+                    href={`/integrations/${i.slug}`}
                     className="flex items-center gap-3 px-3.5 py-3 border border-border hover:border-text-muted hover:bg-bg-surface transition-colors group no-underline"
                   >
                     <img

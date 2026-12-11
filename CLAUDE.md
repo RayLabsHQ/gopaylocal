@@ -135,6 +135,18 @@ says "not listed", never that the product lacks something. Each page has a secti
 the other product is the better choice: keep it. When you re-read the sources, update the
 facts and the date together.
 
+### Integration Pages (SEO)
+
+- `/integrations` — the hub: every payment platform, with the docs' overview table
+- `/integrations/stripe`, `/integrations/paddle`, … `/integrations/woocommerce` — "PPP pricing
+  for {platform}": what GoPayLocal creates there, how checkout applies the code, test mode,
+  product import, redemptions
+
+Their content is in `src/lib/integration-data.ts`. Every fact repeats that integration's docs
+page (`apps/docs/src/content/docs/integrations/*.mdx`) and the overview table: change them
+together. The key permissions are read from `PROVIDER_KEY_ACCESS`, so they need no copy. The
+homepage integration cards, the nav's Integrations menu and the footer link here.
+
 ### Key Files
 
 - `src/lib/landing-data.ts` — All 3 variant content datasets + pricing cards

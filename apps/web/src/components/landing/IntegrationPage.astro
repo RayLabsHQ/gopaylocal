@@ -1,0 +1,233 @@
+---
+import { Button } from '../ui/button';
+import FeaturesSection from './FeaturesSection.astro';
+import FinalCTASection from './FinalCTASection.astro';
+import { CTA_SUBTITLE } from '@/lib/comparison-data';
+import {
+  EXAMPLE_COUNTRIES,
+  EXAMPLE_PRICE_USD,
+  codeParts,
+  integrationList,
+  keyAccess,
+  type Integration,
+} from '@/lib/integration-data';
+import { DEFAULT_SETTINGS, PPP_COUNTRY_COUNT, defaultDiscountLabel, defaultPrice } from '@/lib/landing-data';
+
+interface Props {
+  integration: Integration;
+}
+
+const { integration } = Astro.props;
+const access = keyAccess(integration);
+const others = integrationList.filter((i) => i.slug !== integration.slug);
+const checkoutCanApply = integration.checkout.some((method) => method.code);
+
+const steps = [
+  {
+    title: `Connect ${integration.name}`,
+    body: `Create a key in ${integration.name} and paste it in the GoPayLocal dashboard. GoPayLocal checks the key with ${integration.name} before it saves it.`,
+  },
+  {
+    title: 'Codes are made as visitors arrive',
+    body: `The first time a visitor from a country needs a code, GoPayLocal creates ${integration.creates} in ${integration.name}, such as ${integration.exampleCode}, and reuses it for everyone from that country. Visitors on known VPN, Tor and datacenter networks get no discount.`,
+  },
+  {
+    title: 'The buyer uses it at checkout',
+    body: checkoutCanApply
+      ? `The banner shows the code with a Copy button, or your checkout applies it for the buyer.`
+      : `The banner shows the code with a Copy button, and the buyer enters it at ${integration.name}'s checkout.`,
+  },
+];
+
+const details = [
+  ...(integration.subscriptions ? [{ label: 'Subscriptions', body: integration.subscriptions }] : []),
+  { label: 'Test mode', body: integration.testMode },
+  { label: 'Product import', body: integration.productImport },
+  { label: 'Redemptions', body: integration.redemptions },
+];
+
+const features = [
+  { icon: 'shield-check', title: 'VPN blocking', description: 'Visitors on known VPN, Tor and datacenter networks get the regular price.' },
+  { icon: 'globe', title: `${PPP_COUNTRY_COUNT} countries built in`, description: 'Purchasing-power data for each one, or your own tiers and per-country overrides. You set the maximum discount.' },
+  { icon: 'git-branch', title: 'A/B tests', description: "Split a product's visitors between two campaigns and see the two campaigns' numbers side by side." },
+  { icon: 'sparkles', title: 'Holiday deals', description: "A sale with a first and a last day and one code. Each visitor is offered the larger of the deal and their country's discount." },
+  { icon: 'coins', title: 'Local prices', description: "The banner can show the price in the visitor's currency, converted at the day's rate and rounded with charm pricing." },
+  { icon: 'bar-chart-2', title: 'Numbers per country', description: 'Banner impressions, clicks, code copies and redemptions, per country.' },
+];
+---
+
+<!-- Hero -->
+<section class="pt-24 pb-16">
+  <div class="max-w-7xl mx-auto px-6 md:px-20">
+    <div class="flex items-center gap-2 mb-6">
+      <span class="h-2 w-2 bg-accent-500 inline-block"></span>
+      <a href="/integrations" class="text-sm font-medium text-text-secondary no-underline hover:text-text-primary">Integrations</a>
+    </div>
+
+    <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-2px] leading-[1.05]">
+      PPP pricing for {integration.name}
+    </h1>
+
+    <p class="mt-6 text-base sm:text-lg text-text-secondary leading-[1.7] max-w-2xl">
+      GoPayLocal shows each visitor a discount for their country and creates the matching {integration.codes} in your
+      {integration.name} account. It's open source, and every feature is on the free plan.
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center gap-4">
+      <Button href="https://app.gopaylocal.com" variant="primary" size="md" client:load>
+        Start Free
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+        </svg>
+      </Button>
+      <Button href={integration.docsUrl} variant="secondary" size="md" client:load>
+        {integration.name} setup guide
+      </Button>
+    </div>
+  </div>
+</section>
+
+<!-- Example prices -->
+<section class="border-y border-border bg-bg-surface">
+  <div class="max-w-7xl mx-auto px-6 py-16 md:py-24 md:px-20">
+    <h2 class="font-display text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-text-primary">A price for each country</h2>
+    <p class="mt-4 max-w-prose text-base text-text-secondary leading-relaxed">
+      A ${EXAMPLE_PRICE_USD} product with {DEFAULT_SETTINGS}. Each visitor sees the {integration.name} code for their country.
+    </p>
+    <div class="mt-12 grid grid-cols-2 gap-6 md:gap-0 md:grid-cols-4">
+      {EXAMPLE_COUNTRIES.map((country, i) => (
+        <div class:list={[i === 0 ? 'md:pr-7' : 'md:px-7 md:border-l border-border']}>
+          <p class="font-display text-lg font-semibold leading-snug text-text-primary">{country.name}</p>
+          <p class="mt-2 text-base text-text-secondary leading-relaxed">{defaultDiscountLabel(country.code)}</p>
+          <p class="mt-3 font-display text-xl font-semibold leading-snug tabular-nums text-text-primary">{defaultPrice(EXAMPLE_PRICE_USD, country.code)}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section>
+  <div class="max-w-7xl mx-auto px-6 py-16 md:py-24 md:px-20">
+    <h2 class="font-display text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-text-primary">
+      How it works with {integration.name}
+    </h2>
+    <ol class="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-0">
+      {steps.map((step, index) => (
+        <li class:list={[index === 0 ? 'md:pr-8' : 'md:px-8 md:border-l border-border']}>
+          <p class="font-mono text-sm text-accent-text tabular-nums">0{index + 1}</p>
+          <h3 class="mt-3 font-display text-xl font-semibold leading-snug text-text-primary">{step.title}</h3>
+          <p class="mt-3 text-base text-text-secondary leading-relaxed">{step.body}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<!-- Applying the code -->
+<section class="border-y border-border bg-bg-surface">
+  <div class="max-w-7xl mx-auto px-6 py-16 md:py-24 md:px-20">
+    <h2 class="font-display text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-text-primary">Applying the code at checkout</h2>
+    <div class="mt-10 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-2">
+      {integration.checkout.map((method) => (
+        <div class="min-w-0 border-t-2 border-text-primary pt-5">
+          <h3 class="font-display text-lg font-semibold leading-snug text-text-primary">{method.title}</h3>
+          <p class="mt-2 text-base text-text-secondary leading-relaxed">
+            {codeParts(method.body).map((part) =>
+              part.code ? <code class="font-mono text-[0.9em] text-text-primary">{part.text}</code> : part.text,
+            )}
+          </p>
+          {method.code && (
+            <pre class="mt-4 overflow-x-auto border border-border bg-bg p-4 font-mono text-[13px] leading-relaxed text-text-primary" style="font-variant-ligatures: none"><code>{method.code}</code></pre>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- The details -->
+<section>
+  <div class="max-w-7xl mx-auto px-6 py-16 md:py-24 md:px-20">
+    <h2 class="font-display text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-text-primary">The details</h2>
+    <div class="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-2">
+      <div class="min-w-0">
+        <h3 class="text-[11px] font-semibold uppercase tracking-wider text-text-muted">The key</h3>
+        <p class="mt-3 text-base text-text-secondary leading-relaxed">{access.key}</p>
+        <table class="mt-6 w-full border-collapse text-left">
+          <caption class="sr-only">Permissions the {integration.name} key needs</caption>
+          <tbody>
+            {access.permissions.map((permission) => (
+              <tr class="border-t border-border">
+                <th scope="row" class="py-3 pr-6 align-top font-mono text-[13px] font-medium text-text-primary whitespace-nowrap">{permission.name}</th>
+                <td class="py-3 align-top text-sm text-text-secondary leading-relaxed">{permission.usedFor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {access.note && <p class="mt-4 text-sm text-text-muted leading-relaxed">{access.note}</p>}
+      </div>
+      <dl class="min-w-0">
+        {details.map((detail, index) => (
+          <div class:list={['py-4', index === 0 ? 'pt-0' : 'border-t border-border']}>
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{detail.label}</dt>
+            <dd class="mt-2 text-base text-text-secondary leading-relaxed">{detail.body}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- Good to know -->
+{integration.notes.length > 0 && (
+  <section class="border-y border-border bg-bg-surface">
+    <div class="max-w-7xl mx-auto px-6 py-16 md:py-24 md:px-20">
+      <h2 class="font-display text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-text-primary">
+        Good to know with {integration.name}
+      </h2>
+      <div class="mt-10 grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2">
+        {integration.notes.map((note) => (
+          <div class="border-t-2 border-text-primary pt-5">
+            <h3 class="font-display text-lg font-semibold leading-snug text-text-primary">{note.title}</h3>
+            <p class="mt-2 text-base text-text-secondary leading-relaxed">
+              {codeParts(note.body).map((part) =>
+                part.code ? <code class="font-mono text-[0.9em] text-text-primary">{part.text}</code> : part.text,
+              )}
+            </p>
+            {note.link && (
+              <p class="mt-3">
+                <a href={note.link.href} class="text-sm font-medium text-text-primary underline underline-offset-4">{note.link.label}</a>
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<FeaturesSection title="Everything else is on every plan" items={features} />
+
+<!-- Other integrations -->
+<section class="border-t border-border">
+  <div class="max-w-7xl mx-auto px-6 py-16 md:px-20">
+    <h2 class="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Other integrations</h2>
+    <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {others.map((other) => (
+        <a
+          href={`/integrations/${other.slug}`}
+          class="group flex flex-col gap-3 border border-border bg-bg-surface p-4 sm:p-5 no-underline transition-colors duration-200 hover:border-accent-500"
+        >
+          <div class="flex h-9 items-end"><img src={`/logos/wordmarks/${other.logo}.svg`} alt={other.name} class={`${other.logoClass} w-full max-w-[140px] object-contain object-left`} /></div>
+          <p class="text-sm text-text-muted transition-colors duration-200 group-hover:text-text-secondary">PPP pricing for {other.name}</p>
+        </a>
+      ))}
+    </div>
+    <p class="mt-6 text-base">
+      <a href="/integrations" class="font-medium text-text-primary underline underline-offset-4">All integrations</a>
+    </p>
+  </div>
+</section>
+
+<FinalCTASection title={`PPP pricing for ${integration.name},\nfree to start.`} subtitle={CTA_SUBTITLE} dark={false} />
