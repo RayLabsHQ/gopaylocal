@@ -41,7 +41,10 @@ CAPTURE_PID=""
 CURRENT="starting"
 
 compose() { docker compose -f "$HERE/compose.yml" "$@"; }
-wp() { compose run --rm -T cli wp "$@"; }
+# WP-CLI 3.0 no longer lifts PHP's memory limit as 2.x did, and running
+# WooCommerce's webhook queue goes past the image's 128 MB, so lift it here
+# (as WordPress core's own WP-CLI wrapper does). Path of wp-cli in wordpress:cli.
+wp() { compose run --rm -T cli php -d memory_limit=-1 /usr/local/bin/wp "$@"; }
 node_ts() {
   (cd "$API_DIR" && node --disable-warning=ExperimentalWarning \
     --import ./scripts/verify-provider/register-ts-resolve.mjs "$@")
