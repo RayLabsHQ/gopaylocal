@@ -356,7 +356,7 @@ export async function notifyProEnded(
     );
 
   const ended = rows.flatMap((row) => {
-    if (!subscriptionCountsHere(row, env) || effectivePlan(row, env) !== "free") return [];
+    if (!subscriptionCountsHere(row, env) || effectivePlan(row, env, now) !== "free") return [];
     // When the paid period ran out, that is when Pro ended; otherwise (expired
     // early) it ended when the row last changed.
     const periodOver = row.currentPeriodEnd && row.currentPeriodEnd.getTime() <= now.getTime();

@@ -73,6 +73,14 @@ describe("effectivePlan", () => {
     }
   });
 
+  it("judges the paid period at the time it is given", () => {
+    const end = new Date("2026-11-30T00:00:00Z");
+    const cancelled = sub("pro", "cancelled", end);
+    expect(effectivePlan(cancelled, HOSTED, new Date("2026-11-25T00:00:00Z"))).toBe("pro");
+    expect(effectivePlan(cancelled, HOSTED, new Date("2026-12-11T00:00:00Z"))).toBe("free");
+    expect(effectivePlan(cancelled, HOSTED, end)).toBe("free");
+  });
+
   it("expired and unknown statuses drop to free", () => {
     expect(effectivePlan(sub("pro", "expired"))).toBe("free");
     expect(effectivePlan(sub("pro", "weird"))).toBe("free");

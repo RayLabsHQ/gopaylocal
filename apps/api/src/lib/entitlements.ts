@@ -71,13 +71,18 @@ export function subscriptionCountsHere(sub: Pick<SubscriptionLike, "environment"
 }
 
 /** Effective plan from the subscription's status and Dodo mode (ignores self-hosting). */
-export function effectivePlan(sub: SubscriptionLike | null | undefined, env?: DeploymentEnv | null): Plan {
+export function effectivePlan(
+  sub: SubscriptionLike | null | undefined,
+  env?: DeploymentEnv | null,
+  /** The moment the paid period is judged against. A job that works for a given time passes its own. */
+  now: Date = new Date(),
+): Plan {
   const stored = normalizePlan(sub?.plan);
   if (!sub || !stored || stored === "free") return "free";
   if (!subscriptionCountsHere(sub, env)) return "free";
 
   const periodActive = sub.currentPeriodEnd
-    ? sub.currentPeriodEnd.getTime() > Date.now()
+    ? sub.currentPeriodEnd.getTime() > now.getTime()
     : false;
 
   switch (sub.status) {
