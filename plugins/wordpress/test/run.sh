@@ -27,6 +27,9 @@ trap cleanup EXIT
 echo "Starting WordPress Playground (PHP ${PHP_VERSION:-8.3}) on port $PORT..."
 npx -y @wp-playground/cli@latest server \
   --php="${PHP_VERSION:-8.3}" --port="$PORT" \
+  `# Playground warns that fewer than 6 workers can deadlock on file locks;` \
+  `# its default is lower on a CI machine with few cores.` \
+  --workers=6 \
   --mount-before-install="$PLUGIN:/wordpress/wp-content/plugins/gopaylocal" \
   --blueprint="$HERE/blueprint.json" >"$WORK/server.log" 2>&1 &
 SERVER_PID=$!
@@ -50,16 +53,39 @@ store_post() {
   local n; n="$(nonce "$1")"
   curl -sS -b "$WORK/$1" -c "$WORK/$1" -H "Nonce: $n" -H "Content-Type: application/json" -X POST "$B/wp-json/wc/store/v1/cart/$2" -d "$3" -o /dev/null
 }
+# Reads a JSON file and prints what the expression makes of it, or "unreadable".
+json() { node -e 'const fs=require("fs");try{const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));console.log(eval(process.argv[2]))}catch{console.log("unreadable")}' "$1" "$2"; }
+# The codes in a client's cart; on an answer that isn't the cart, its status.
 coupons() {
-  curl -sS -b "$WORK/$1" -c "$WORK/$1" "$B/wp-json/wc/store/v1/cart" |
-    node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).coupons.map(c=>c.code).join(",")))'
+  local status; status="$(curl -sS -b "$WORK/$1" -c "$WORK/$1" -o "$WORK/body" -w '%{http_code}' "$B/wp-json/wc/store/v1/cart" || echo 000)"
+  local codes; codes="$(json "$WORK/body" 'j.coupons.map(c=>c.code).join(",")')"
+  if [ "$codes" = "unreadable" ]; then echo "no cart (HTTP $status)"; else echo "$codes"; fi
 }
 expect() {
   if [ "$2" = "$3" ]; then printf 'PASS  %s\n' "$1"; else printf 'FAIL  %s: expected "%s", got "%s"\n' "$1" "$3" "$2"; FAILED=1; fi
 }
+# What a stranger needs to see why: the last answer and the end of Playground's output.
+explain() {
+  echo "--- last response (HTTP ${1:-?}), first 1500 bytes ---"
+  head -c 1500 "$WORK/body" 2>/dev/null || true
+  echo
+  echo "--- Playground output, last 60 lines ---"
+  tail -n 60 "$WORK/server.log"
+}
 
-PRODUCT="$(curl -sS -b "playground_auto_login_already_happened=1" "$B/wp-json/wc/store/v1/products" |
-  node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s)[0].id))')"
+# "Ready!" can come before WooCommerce answers; wait for the test product.
+PRODUCT="unreadable"
+for _ in $(seq 1 60); do
+  STATUS="$(curl -sS -b "playground_auto_login_already_happened=1" -o "$WORK/body" -w '%{http_code}' "$B/wp-json/wc/store/v1/products" || echo 000)"
+  PRODUCT="$(json "$WORK/body" 'j[0].id')"
+  [[ "$PRODUCT" =~ ^[0-9]+$ ]] && break
+  sleep 2
+done
+if ! [[ "$PRODUCT" =~ ^[0-9]+$ ]]; then
+  echo "FAIL  WooCommerce didn't list the test product within 2 minutes"
+  explain "$STATUS"
+  exit 1
+fi
 
 # The banner tag: async, product, key in the address, no version suffix.
 TAG="$(curl -sS -b "playground_auto_login_already_happened=1" "$B/" | grep -o '<script[^>]*id="gopaylocal-banner-js"[^>]*>' || true)"
@@ -89,4 +115,5 @@ expect "doesn't apply a code again after the customer removed it" "$(coupons f)"
 jar g PPP-IN40-K7QX; store_post g add-item "{\"id\":$PRODUCT,\"quantity\":1}"
 expect "applies through the Store API (block themes)" "$(coupons g)" "ppp-in40-k7qx"
 
+if [ "$FAILED" -ne 0 ]; then explain; fi
 exit "$FAILED"
