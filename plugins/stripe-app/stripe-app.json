@@ -1,0 +1,47 @@
+{
+  "id": "com.gopaylocal.ppp",
+  "version": "1.0.0",
+  "name": "GoPayLocal",
+  "icon": "./icon.png",
+  "distribution_type": "public",
+  "sandbox_install_compatible": true,
+  "stripe_api_access_type": "restricted_api_key",
+  "permissions": [
+    {
+      "permission": "product_read",
+      "purpose": "Imports your products into GoPayLocal, so you can choose the one a campaign discounts."
+    },
+    {
+      "permission": "plan_read",
+      "purpose": "Shows each product's price when you import it."
+    },
+    {
+      "permission": "coupon_write",
+      "purpose": "Creates, lists and deletes the coupon behind each country's discount code."
+    },
+    {
+      "permission": "promotion_code_write",
+      "purpose": "Creates and lists the promotion codes customers enter at checkout."
+    },
+    {
+      "permission": "webhook_write",
+      "purpose": "Creates the webhook that tells GoPayLocal when a code is redeemed, and removes it when you disconnect."
+    }
+  ],
+  "ui_extension": {
+    "views": [
+      {
+        "viewport": "settings",
+        "component": "AppSettings"
+      }
+    ],
+    "content_security_policy": {
+      "connect-src": null,
+      "image-src": null,
+      "purpose": ""
+    }
+  },
+  "post_install_action": {
+    "type": "settings"
+  }
+}

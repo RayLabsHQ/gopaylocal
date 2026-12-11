@@ -6,6 +6,7 @@ GoPayLocal uses two licenses, split by directory.
 |---|---|---|
 | `apps/` (`api`, `dashboard`, `admin`, `web`, `docs`) | [AGPL-3.0-only](LICENSE) | The GoPayLocal service: API Worker, dashboards, marketing site and docs |
 | `packages/` (`js-sdk`, `react-sdk`, `banner`, `shared`) | MIT (see the `LICENSE` file in each package) | Code that runs on merchants' websites, plus the shared types and constants the SDKs and the service use |
+| `plugins/` (`wordpress`, `stripe-app`, `framer`) | MIT (see the `LICENSE` file in each plugin) | The WordPress plugin, the Stripe app and the Framer plugin that connect a merchant's site or account to GoPayLocal |
 
 Files elsewhere in the repository (build configuration, CI, end-to-end tests)
 are covered by the AGPL-3.0-only root [`LICENSE`](LICENSE) unless they say
@@ -28,7 +29,7 @@ share ours.
 
 ## If you are a merchant embedding the banner or an SDK
 
-This covers the `<script>` banner, `@gopaylocal/js` and `@gopaylocal/react`.
+This covers the `<script>` banner, `@gopaylocal/js`, `@gopaylocal/react` and the plugins in `plugins/`.
 
 - You may use, copy, modify, bundle and ship them in any website or app,
   including closed-source and commercial ones.
@@ -65,7 +66,7 @@ This covers everything under `apps/`.
 ## Contributions
 
 Contributions are accepted under the license of the files they change: AGPL-3.0-only
-for `apps/`, MIT for `packages/`. There is no separate contributor license
+for `apps/`, MIT for `packages/` and `plugins/`. There is no separate contributor license
 agreement. See [CONTRIBUTING.md](CONTRIBUTING.md#licensing-of-contributions).
 
 ## Third-party code

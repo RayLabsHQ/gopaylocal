@@ -1,0 +1,88 @@
+name: Plugins
+
+# Checks the WordPress plugin, the Stripe app and the Framer plugin in plugins/.
+# They aren't part of the pnpm workspace: the two apps use npm with their own
+# lockfiles, and the WordPress plugin runs in WordPress Playground (PHP compiled
+# to WebAssembly), so no PHP or Docker is installed. No secrets are used, and
+# nothing is published: each plugin is submitted to its directory by hand.
+
+on:
+  pull_request:
+    paths: &paths
+      - plugins/**
+      - .github/workflows/plugins.yml
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugins-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wordpress:
+    name: WordPress plugin (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["7.4", "8.4"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Banner tag and applying the code in the WooCommerce cart
+        run: plugins/wordpress/test/run.sh
+        env:
+          PHP_VERSION: ${{ matrix.php }}
+
+  stripe-app:
+    name: Stripe app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: plugins/stripe-app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --runInBand
+
+  framer:
+    name: Framer plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: plugins/framer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

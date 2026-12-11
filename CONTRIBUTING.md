@@ -338,13 +338,13 @@ against a real account. The README and the docs don't state verification status.
 ## Licensing of contributions
 
 GoPayLocal is licensed per directory: everything under `apps/` is
-[AGPL-3.0-only](LICENSE) and everything under `packages/` is
+[AGPL-3.0-only](LICENSE) and everything under `packages/` and `plugins/` is
 [MIT](packages/shared/LICENSE). See [LICENSING.md](LICENSING.md) for what that
 means in practice.
 
 Contributions are accepted under the same license as the files they change
 (inbound equals outbound): by submitting a pull request, you agree that your
 contribution to a file under `apps/` is licensed under AGPL-3.0-only and your
-contribution to a file under `packages/` is licensed under the MIT License. You
+contribution to a file under `packages/` or `plugins/` is licensed under the MIT License. You
 also confirm that you have the right to submit it under that license. There is
 no separate contributor license agreement to sign.

@@ -167,7 +167,7 @@ describe('actions used by the workflows', () => {
 
   it('finds the workflows', () => {
     expect(workflows.map((w) => w.name).sort()).toEqual(
-      ['ci.yml', 'provider-checks.yml', 'release-sdks.yml', 'vpn-refresh.yml', 'woocommerce-store.yml'].sort(),
+      ['ci.yml', 'plugins.yml', 'provider-checks.yml', 'release-sdks.yml', 'vpn-refresh.yml', 'woocommerce-store.yml'].sort(),
     );
   });
 

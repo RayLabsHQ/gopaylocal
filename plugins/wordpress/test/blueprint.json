@@ -1,0 +1,34 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "login": true,
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "gopaylocal/gopaylocal.php"
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "permalink_structure": "/%postname%/",
+        "woocommerce_coming_soon": "no",
+        "woocommerce_onboarding_profile": {
+          "skipped": true
+        }
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; $p = new WC_Product_Simple(); $p->set_name('Test ebook'); $p->set_regular_price('100'); $p->set_status('publish'); $p->save(); $c = new WC_Coupon(); $c->set_code('ppp-in40-k7qx'); $c->set_discount_type('percent'); $c->set_amount('40'); $c->set_individual_use(true); $c->update_meta_data('gopaylocal', 'true'); $c->save(); $o = new WC_Coupon(); $o->set_code('summer10'); $o->set_discount_type('percent'); $o->set_amount('10'); $o->save(); $f = new WC_Coupon(); $f->set_code('ppp-br30-zzzz'); $f->set_discount_type('percent'); $f->set_amount('30'); $f->save(); update_option('gopaylocal_settings', array('public_key' => 'gpl_pk_' . str_repeat('0123456789abcdef', 4), 'product_id' => 'prod_test', 'api_base' => 'https://api.example.invalid'));"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 15px 15px;
+}
+
+p {
+    margin: 0;
+}
+
+.status {
+    font-weight: 600;
+    color: var(--framer-color-text);
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+label > span {
+    color: var(--framer-color-text-secondary);
+}
+
+label.checkbox {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+input:not([type="checkbox"]) {
+    width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+details summary {
+    cursor: pointer;
+    color: var(--framer-color-text-secondary);
+    margin-bottom: 8px;
+}
+
+.hint {
+    color: var(--framer-color-text-tertiary);
+    line-height: 1.4;
+}
+
+.hint a {
+    color: var(--framer-color-tint);
+}
+
+.error {
+    color: #e5484d;
+    line-height: 1.4;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+}
+
+.actions button {
+    flex: 1;
+}
