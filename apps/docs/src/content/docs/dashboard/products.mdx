@@ -59,9 +59,11 @@ Products are imported into the environment selected in the sidebar. A product al
 
 ## Managing Products
 
-The dashboard lists your products with their currency, base price and creation date. It has no screen for editing or deleting a product; both are available only through the [Products API](/api/products/) (`PATCH` and `DELETE /v1/teams/:orgId/products/:id`), with a secret key or the dashboard session. A secret key, owners and admins can edit and delete any product. Members can edit the products they have access to and can't delete products.
+The dashboard lists your products with their currency, base price and creation date. Click **Edit** on a product to change its name, URL, currency or base price, or to delete it. Owners and admins can edit and delete any product. Members can edit the products they have access to and can't delete products. The same changes work through the [Products API](/api/products/) (`PATCH` and `DELETE /v1/teams/:orgId/products/:id`), with a secret key or the dashboard session.
 
-Changing a product's environment is refused (`409`, `product_has_campaigns`) while the product has campaigns. Deleting a product is refused (`409`, "Delete this product's campaigns before deleting it.") while it still has campaigns. Deleting a product also deletes its ended A/B tests.
+A new price or currency applies to the product's campaigns once it is saved. For a campaign whose country prices are charged by Dodo, set the same price on the Dodo product too: GoPayLocal writes those prices again at the next 10-minute run once the two prices match (see [Dodo Payments](/integrations/dodo-payments/)).
+
+Deleting a product is refused while it still has campaigns: delete its campaigns first. Deleting a product also deletes its ended A/B tests and removes nothing at your payment platform. A product's environment can't be changed in the dashboard; through the API it is refused (`409`, `product_has_campaigns`) while the product has campaigns.
 
 ## Multiple Products
 

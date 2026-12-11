@@ -2,22 +2,13 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { api, ApiError } from '~/lib/api'
+import { api } from '~/lib/api'
 import { getActiveTeamId, useSession } from '~/lib/auth'
 import { usePermissions } from '~/lib/permissions'
 import { useEnv } from '~/lib/env'
 import { EnvNotice } from '~/components/env-notice'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
-import { basePriceProblem, CURRENCY_SYMBOLS } from '@gopaylocal/shared'
-import { minorUnitExponent, SUPPORTED_CURRENCY_CODES } from '@gopaylocal/shared/currency'
+import { draftPriceProblem, ProductFields, serverPriceError, type ProductDraft } from '~/components/product-fields'
 import { ErrorText } from '~/components/ui/status'
-
-/** The basePrice message from a 400 { details: { fieldErrors: { basePrice } } }, if any. */
-function serverPriceError(err: Error | null): string | null {
-  if (!(err instanceof ApiError) || err.status !== 400) return null
-  const fieldErrors = (err.data?.details as { fieldErrors?: Record<string, string[]> } | undefined)?.fieldErrors
-  return fieldErrors?.basePrice?.[0] ?? null
-}
 
 export const Route = createFileRoute('/dashboard/products/new')({
   component: NewProductPage,
@@ -43,18 +34,15 @@ function NewProductPage() {
   const { role, can } = usePermissions()
   const cannotCreate = role !== null && !can('products.create')
 
-  const [name, setName] = useState('')
-  const [url, setUrl] = useState('')
-  const [currency, setCurrency] = useState('USD')
-  const [basePrice, setBasePrice] = useState('')
+  const [draft, setDraft] = useState<ProductDraft>({ name: '', url: '', currency: 'USD', basePrice: '' })
 
   const createProduct = useMutation({
     mutationFn: () =>
       api.products.create(teamId, {
-        name,
-        url,
-        currency,
-        basePrice: parseFloat(basePrice),
+        name: draft.name,
+        url: draft.url,
+        currency: draft.currency,
+        basePrice: parseFloat(draft.basePrice),
         environment: env,
       }),
     onSuccess: () => {
@@ -76,16 +64,8 @@ function NewProductPage() {
     },
   })
 
-  // The currencies the API accepts for a product (USD and every country's
-  // currency); CURRENCY_SYMBOLS only supplies the symbol where it has one.
-  const currencies = SUPPORTED_CURRENCY_CODES
-
-  // A price is a whole number of the currency's minor units, at least one
-  // (createProductSchema; the same check and message as the API).
-  const exponent = minorUnitExponent(currency)
-  const minorUnit = (1 / 10 ** exponent).toFixed(exponent)
-  const priceProblem = basePrice === '' ? null : basePriceProblem(Number(basePrice), currency)
-  const priceError = priceProblem ?? serverPriceError(createProduct.error)
+  // The same check and message as the API (createProductSchema).
+  const priceProblem = draftPriceProblem(draft)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -137,98 +117,13 @@ function NewProductPage() {
       )}
 
       <form onSubmit={handleSubmit} className={`mt-8 max-w-lg space-y-6 ${isAtLimit || cannotCreate ? 'pointer-events-none opacity-40' : ''}`}>
-        {/* Name */}
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium text-text-primary">
-            Product Name
-          </label>
-          <input
-            id="name"
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Pro Plan"
-            className="mt-1 block w-full border border-control px-3 py-2 text-sm text-text-primary focus:border-brand focus:outline-none"
-          />
-        </div>
-
-        {/* URL */}
-        <div>
-          <label htmlFor="url" className="block text-sm font-medium text-text-primary">
-            Product URL
-          </label>
-          <input
-            id="url"
-            type="url"
-            required
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://example.com/pricing"
-            className="mt-1 block w-full border border-control px-3 py-2 text-sm text-text-primary focus:border-brand focus:outline-none"
-          />
-        </div>
-
-        {/* Currency */}
-        <div>
-          <label className="block text-sm font-medium text-text-primary">
-            Currency
-          </label>
-          <Select
-            value={currency}
-            onValueChange={(c) => {
-              setCurrency(c)
-              if (serverPriceError(createProduct.error)) createProduct.reset()
-            }}
-          >
-            <SelectTrigger className="mt-1 w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {currencies.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {CURRENCY_SYMBOLS[c] ? `${c} (${CURRENCY_SYMBOLS[c]})` : c}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Base Price */}
-        <div>
-          <label htmlFor="basePrice" className="block text-sm font-medium text-text-primary">
-            Base Price
-          </label>
-          <div className="relative mt-1">
-            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-text-secondary">
-              {CURRENCY_SYMBOLS[currency] ?? currency}
-            </span>
-            <input
-              id="basePrice"
-              type="number"
-              required
-              min={minorUnit}
-              step={minorUnit}
-              value={basePrice}
-              onChange={(e) => {
-                setBasePrice(e.target.value)
-                // A server error about the old price no longer applies.
-                if (serverPriceError(createProduct.error)) createProduct.reset()
-              }}
-              aria-invalid={priceError ? true : undefined}
-              aria-describedby={priceError ? 'basePrice-error' : undefined}
-              placeholder={(49).toFixed(exponent)}
-              className="block w-full border border-control bg-bg py-2 pl-10 pr-3 font-mono text-sm tabular-nums text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none"
-            />
-          </div>
-          {priceError && (
-            <ErrorText id="basePrice-error" className="mt-1.5">
-              {priceError}
-            </ErrorText>
-          )}
-        </div>
+        <ProductFields
+          draft={draft}
+          onChange={setDraft}
+          serverError={createProduct.error}
+          onFieldChange={() => createProduct.reset()}
+          idPrefix="new-product"
+        />
 
         {/* Error */}
         {createProduct.error && !serverPriceError(createProduct.error) && (

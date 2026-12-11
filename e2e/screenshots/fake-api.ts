@@ -17,6 +17,11 @@ export type Scenario = {
   usage?: unknown;
   /** What POST /integrations answers. */
   connect?: { status: number; body: unknown };
+  /** The workspace's own parity groups; none when left out. */
+  parityGroups?: unknown[];
+  /** The workspace's people; the owner alone when left out. */
+  members?: unknown[];
+  invitations?: unknown[];
 };
 
 export async function useFakeApi(page: Page, scenario: Scenario, unhandled: Set<string>) {
@@ -59,7 +64,8 @@ async function answer(
   if (path === "/api/auth/get-session") return json(demo.session);
   if (path === "/api/auth/organization/list") return json(demo.organizations);
   if (path === "/api/auth/organization/set-active") return json(demo.organizations[0]);
-  if (path === `${team}/members`) return json({ data: demo.members });
+  if (path === `${team}/members`) return json({ data: scenario.members ?? demo.members });
+  if (path === `${team}/invitations`) return json({ data: scenario.invitations ?? [] });
   if (path === `${team}/billing/usage`) return json({ data: scenario.usage ?? demo.usage });
   if (path === `${team}/billing`) return json({ data: scenario.billing ?? demo.billing });
   if (path === `${team}/campaigns` && method === "GET") return json({ data: demo.campaigns });
@@ -70,7 +76,7 @@ async function answer(
     return found ? json({ data: found }) : json({ error: "Not found" }, 404);
   }
   if (path === `${team}/fx-rates`) return json({ data: demo.fxRates });
-  if (path === `${team}/parity-groups` && method === "GET") return json({ data: demo.parityGroups });
+  if (path === `${team}/parity-groups` && method === "GET") return json({ data: scenario.parityGroups ?? demo.parityGroups });
   if (path === "/v1/pricing/pro") return json(demo.proPrice);
   if (path === `${team}/analytics/overview`) return json({ data: demo.overview });
   if (path === `${team}/analytics/by-country`) return json({ data: demo.byCountry });

@@ -110,4 +110,4 @@ The API counts an impression in the request that serves the offer. Clicks and co
 - **No spoofed countries**: the country comes from Cloudflare, not from anything the browser sends.
 - **VPN detection**: datacenter networks plus daily-refreshed Tor, VPN and datacenter IP lists.
 - **Public keys only in the browser**: a public key (`gpl_pk_`) can only fetch the banner config and send banner events. Managing products, campaigns and settings needs a signed-in dashboard session or a secret key (`gpl_sk_`), and the banner endpoints refuse a secret key.
-- **Domain allowlisting**: campaigns can be restricted to specific domains (through the API; the dashboard has no field for it).
+- **Domain allowlisting**: a campaign can be restricted to specific domains under **Allowed Domains** in its settings.

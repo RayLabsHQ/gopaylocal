@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { minorUnitExponent, normalizeCurrency } from '../currency/exponents';
 import { SUPPORTED_CURRENCIES } from '../currency/supported-currencies';
 import { normalizeWooCommerceStoreUrl, parseWooCommerceCredentials } from './woocommerce';
+import { COUPON_PREFIX_PATTERN, MAX_ALLOWED_DOMAINS, MAX_COUPON_PREFIX_LENGTH, MAX_DOMAIN_LENGTH } from './campaign-fields';
 import {
   DEAL_MANUAL_CODE_PATTERN,
   MAX_DEAL_DAYS,
@@ -12,6 +13,7 @@ import {
 } from '../deals/index';
 
 export * from './woocommerce';
+export * from './campaign-fields';
 
 // Update (PATCH) schemas must not carry defaults: routes write parsed.data
 // straight into the row, so a default would overwrite the stored value of every
@@ -83,8 +85,6 @@ export const updateProductSchema = z.object(productFields).partial().superRefine
 // KV document (security review L4): generous for real use, small enough that no
 // single field can blow up the document every banner request reads.
 export const MAX_DISCOUNT_OVERRIDES = 300;
-export const MAX_ALLOWED_DOMAINS = 100;
-export const MAX_DOMAIN_LENGTH = 253;
 export const MAX_BANNER_MESSAGE_LENGTH = 500;
 export const MAX_BANNER_CTA_LENGTH = 50;
 export const MAX_BANNER_COLOR_LENGTH = 64;
@@ -112,7 +112,7 @@ const campaignFields = {
     .optional(),
   // Alphanumeric ≤8 so generated codes fit every provider's rules
   // (Dodo caps codes at 16 chars; Paddle/Polar reject separators).
-  couponPrefix: z.string().regex(/^[A-Za-z0-9]+$/).max(8).nullable().optional(),
+  couponPrefix: z.string().regex(COUPON_PREFIX_PATTERN).max(MAX_COUPON_PREFIX_LENGTH).nullable().optional(),
   // Host names (253 characters is the DNS maximum); stored in the banner's KV document.
   allowedDomains: z.array(z.string().max(MAX_DOMAIN_LENGTH)).max(MAX_ALLOWED_DOMAINS).nullable().optional(),
   environment: z.enum(['live', 'test']),

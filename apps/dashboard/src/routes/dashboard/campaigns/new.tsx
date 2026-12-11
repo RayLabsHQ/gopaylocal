@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, useMemo } from 'react'
 import { toast } from 'sonner'
@@ -40,6 +40,7 @@ import type {
   CampaignStatus,
 } from '@gopaylocal/shared'
 import { ErrorText } from '~/components/ui/status'
+import { CodeAndDomainFields, codeAndDomainValues } from '~/components/code-and-domain-fields'
 
 export const Route = createFileRoute('/dashboard/campaigns/new')({
   component: NewCampaignPage,
@@ -97,6 +98,9 @@ function NewCampaignPage() {
   const [charmPricing, setCharmPricing] = useState<CharmPricingStrategy>('none')
   const [maxDiscount, setMaxDiscount] = useState(50)
   const [status, setStatus] = useState<CampaignStatus>('draft')
+  const [couponPrefix, setCouponPrefix] = useState('')
+  const [domainsText, setDomainsText] = useState('')
+  const codeAndDomains = codeAndDomainValues(couponPrefix, domainsText)
   const [sorting, setSorting] = useState<SortingState>([{ id: 'discountPercent', desc: true }])
   const [globalFilter, setGlobalFilter] = useState('')
 
@@ -158,6 +162,9 @@ function NewCampaignPage() {
         charmPricingStrategy: charmPricing,
         maxDiscountPercent: maxDiscount,
         status,
+        // Codes (the prefix) exist only when the campaign delivers codes.
+        ...(countryPrices ? {} : { couponPrefix: codeAndDomains.couponPrefix }),
+        allowedDomains: codeAndDomains.allowedDomains,
         // Per-country percentages (Custom mode) are set through the API; this
         // form has no field for them, so it sends none.
         // The mode the sidebar switch is on; the product list above is filtered
@@ -280,6 +287,7 @@ function NewCampaignPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (codeAndDomains.problem) return
     createCampaign.mutate()
   }
 
@@ -352,6 +360,14 @@ function NewCampaignPage() {
                 }`}
               {pricingMode === 'custom' &&
                 "Per-country percentages (discountOverrides) are set through the API today; this form saves the campaign without them. A country without its own percentage gets its parity group's discount, or none."}
+              {pricingMode !== 'ppp_factor' && (
+                <>
+                  {' '}
+                  <Link to="/dashboard/campaigns/parity-groups" className="text-brand-text underline hover:no-underline">
+                    See the parity groups
+                  </Link>
+                </>
+              )}
             </p>
           </div>
 
@@ -445,6 +461,15 @@ function NewCampaignPage() {
             />
           )}
 
+          <CodeAndDomainFields
+            prefix={couponPrefix}
+            onPrefixChange={setCouponPrefix}
+            domainsText={domainsText}
+            onDomainsTextChange={setDomainsText}
+            showPrefix={!countryPrices}
+            idPrefix="new-campaign"
+          />
+
           <div>
             <label className="block text-sm font-medium text-text-primary">Initial Status</label>
             <Select value={status} onValueChange={(v) => setStatus(v as CampaignStatus)}>
@@ -474,7 +499,7 @@ function NewCampaignPage() {
           )}
 
           <div className="flex items-center gap-3 pt-2">
-            <button type="submit" disabled={createCampaign.isPending || !selectedProduct || !name || blockedByAutoApply || !!countryPricesProblem} className="bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand/90 disabled:opacity-50">
+            <button type="submit" disabled={createCampaign.isPending || !selectedProduct || !name || blockedByAutoApply || !!countryPricesProblem || !!codeAndDomains.problem} className="bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand/90 disabled:opacity-50">
               {createCampaign.isPending ? 'Creating…' : 'Create campaign'}
             </button>
             <button type="button" onClick={() => navigate({ to: '/dashboard/campaigns' })} className="border border-border px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-surface">

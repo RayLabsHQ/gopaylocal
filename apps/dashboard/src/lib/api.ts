@@ -564,6 +564,27 @@ export const api = {
     // group-mode campaigns then use the default tiers.
     list: (teamId: string) =>
       apiFetch<{ data: ParityGroup[] }>(`/v1/teams/${teamId}/parity-groups`).then((r) => r.data),
+    create: (teamId: string, data: { name: string; discountPercent: number; sortOrder: number }) =>
+      apiFetch<{ data: ParityGroup }>(`/v1/teams/${teamId}/parity-groups`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }).then((r) => r.data),
+    update: (teamId: string, groupId: string, data: Partial<{ name: string; discountPercent: number; sortOrder: number }>) =>
+      apiFetch<{ data: Omit<ParityGroup, 'countries'> }>(`/v1/teams/${teamId}/parity-groups/${groupId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }).then((r) => r.data),
+    // Replaces the group's countries with exactly these.
+    setCountries: (teamId: string, groupId: string, countries: string[]) =>
+      apiFetch<{ data: ParityGroup }>(`/v1/teams/${teamId}/parity-groups/${groupId}/countries`, {
+        method: 'PUT',
+        body: JSON.stringify({ countries }),
+      }).then((r) => r.data),
+    delete: (teamId: string, groupId: string) =>
+      apiFetch<{ success: boolean }>(`/v1/teams/${teamId}/parity-groups/${groupId}`, { method: 'DELETE' }),
+    // Copies the five default tiers in as the workspace's own groups (409 when it has any).
+    seedDefaults: (teamId: string) =>
+      apiFetch<{ data: ParityGroup[] }>(`/v1/teams/${teamId}/parity-groups/seed-defaults`, { method: 'POST' }).then((r) => r.data),
   },
 
   deals: {

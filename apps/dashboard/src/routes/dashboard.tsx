@@ -5,6 +5,7 @@ import { BrandMark } from '~/components/brand-mark'
 import { EnvProvider, useEnv, type Env } from '~/lib/env'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { ToneIcon } from '~/components/ui/status'
+import { WORKSPACES_CHANGED_EVENT } from '~/components/team-management'
 
 export const Route = createFileRoute('/dashboard')({
   component: DashboardLayout,
@@ -186,6 +187,13 @@ function OrgSwitcher({ activeOrgId }: { activeOrgId: string }) {
     if (open) document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [open])
+
+  // A rename on the Team tab reloads the names.
+  useEffect(() => {
+    const reload = () => setLoaded(false)
+    window.addEventListener(WORKSPACES_CHANGED_EVENT, reload)
+    return () => window.removeEventListener(WORKSPACES_CHANGED_EVENT, reload)
+  }, [])
 
   // Fetch orgs on mount so the active name is visible immediately
   useEffect(() => {

@@ -20,6 +20,7 @@ import { btnPrimary, btnSecondary, PageHeader } from '~/components/ui/page'
 import { minorToMajor } from '@gopaylocal/shared/currency'
 import { formatCharge, useRegionalProPrice } from '~/lib/regional-price'
 import { ContactEmail } from '~/components/contact-email'
+import { CancelInvitationButton, LeaveWorkspaceCard, MemberActions, WorkspaceNameCard } from '~/components/team-management'
 
 type Tab = 'team' | 'billing' | 'api-keys'
 
@@ -120,11 +121,17 @@ function TeamTab({ onGoToBilling }: { onGoToBilling: () => void }) {
 
   // What this role may do, from the shared permission table (the API enforces
   // the same rows): invite, see invitations, set product access, delete.
-  const { can } = usePermissions()
+  const { can, role: myRole } = usePermissions()
   const canInvite = can('team.invite')
   const canSeeInvitations = can('team.viewInvitations')
+  const canCancelInvitations = can('team.cancelInvitation')
   const canManageAccess = can('team.manageProductAccess')
+  // Changing roles and removing people are both owner-only rows.
+  const canManageMembers = can('team.changeRole') && can('team.removeMember')
+  const canRename = can('workspace.rename')
   const canDeleteWorkspace = can('workspace.delete')
+  const myUserId = session?.user?.id
+  const ownerCount = members.filter((m) => resolveRole(m.role) === 'owner').length
 
   const { data: invitations = [] } = useQuery({
     queryKey: ['org-invitations', teamId],
@@ -338,6 +345,19 @@ function TeamTab({ onGoToBilling }: { onGoToBilling: () => void }) {
                 teamId={teamId}
                 products={products}
                 canManage={canManageAccess && resolveRole(member.role) === 'member'}
+                actions={
+                  canManageMembers
+                    ? (onEditAccess) => (
+                        <MemberActions
+                          teamId={teamId}
+                          member={member}
+                          isSelf={member.userId === myUserId}
+                          ownerCount={ownerCount}
+                          onEditAccess={onEditAccess}
+                        />
+                      )
+                    : undefined
+                }
               />
             ))}
           </ul>
@@ -372,18 +392,25 @@ function TeamTab({ onGoToBilling }: { onGoToBilling: () => void }) {
                     <p className="text-[13px] capitalize text-text-secondary">{inv.role ?? 'member'} — pending</p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => copyLink(inv.id)}
-                  className="border border-border px-2.5 py-1 text-[13px] font-medium text-text-primary transition-colors hover:bg-surface"
-                >
-                  {copiedId === inv.id ? 'Copied' : 'Copy link'}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => copyLink(inv.id)}
+                    className="border border-border px-2.5 py-1 text-[13px] font-medium text-text-primary transition-colors hover:bg-surface"
+                  >
+                    {copiedId === inv.id ? 'Copied' : 'Copy link'}
+                  </button>
+                  {canCancelInvitations && <CancelInvitationButton teamId={teamId} invitationId={inv.id} email={inv.email} />}
+                </div>
               </li>
             ))}
           </ul>
         </div>
       )}
+
+      {teamId && canRename && <WorkspaceNameCard teamId={teamId} />}
+
+      {teamId && myRole && <LeaveWorkspaceCard teamId={teamId} isOwner={myRole === 'owner'} ownerCount={ownerCount} />}
 
       {teamId && canDeleteWorkspace && (
         <DangerZone
@@ -474,13 +501,17 @@ function MemberRow({
   teamId,
   products,
   canManage,
+  actions,
 }: {
   member: TeamMember
   teamId: string
   products: Product[]
   canManage: boolean
+  /** The owner's Manage menu for this person (product access, role, remove), if any. */
+  actions?: (onEditAccess: (() => void) | undefined) => ReactNode
 }) {
   const [editing, setEditing] = useState(false)
+  const menu = actions?.(canManage ? () => setEditing(true) : undefined)
 
   return (
     <li className="border-b border-border last:border-b-0">
@@ -499,7 +530,7 @@ function MemberRow({
           </div>
         </div>
         <div className="flex items-center gap-3">
-          {canManage && (
+          {canManage && !menu && (
             <button
               type="button"
               onClick={() => setEditing((v) => !v)}
@@ -509,8 +540,9 @@ function MemberRow({
             </button>
           )}
           <span className="bg-surface px-2.5 py-0.5 text-xs font-medium capitalize text-text-secondary">
-            {member.role}
+            {resolveRole(member.role) ?? member.role}
           </span>
+          {menu}
         </div>
       </div>
       {canManage && editing && (

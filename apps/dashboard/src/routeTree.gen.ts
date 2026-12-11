@@ -19,6 +19,7 @@ import { Route as InviteIdRouteImport } from './routes/invite.$id'
 import { Route as DashboardCampaignsIndexRouteImport } from './routes/dashboard/campaigns/index'
 import { Route as DashboardCampaignsIdRouteImport } from './routes/dashboard/campaigns/$id'
 import { Route as DashboardCampaignsNewRouteImport } from './routes/dashboard/campaigns/new'
+import { Route as DashboardCampaignsParityGroupsRouteImport } from './routes/dashboard/campaigns/parity-groups'
 import { Route as DashboardExperimentsIndexRouteImport } from './routes/dashboard/experiments/index'
 import { Route as DashboardExperimentsIdRouteImport } from './routes/dashboard/experiments/$id'
 import { Route as DashboardExperimentsNewRouteImport } from './routes/dashboard/experiments/new'
@@ -77,6 +78,12 @@ const DashboardCampaignsNewRoute = DashboardCampaignsNewRouteImport.update({
   path: '/campaigns/new',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardCampaignsParityGroupsRoute =
+  DashboardCampaignsParityGroupsRouteImport.update({
+    id: '/campaigns/parity-groups',
+    path: '/campaigns/parity-groups',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const DashboardExperimentsIndexRoute =
   DashboardExperimentsIndexRouteImport.update({
     id: '/experiments/',
@@ -125,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/campaigns/$id': typeof DashboardCampaignsIdRoute
   '/dashboard/campaigns/new': typeof DashboardCampaignsNewRoute
+  '/dashboard/campaigns/parity-groups': typeof DashboardCampaignsParityGroupsRoute
   '/dashboard/experiments/$id': typeof DashboardExperimentsIdRoute
   '/dashboard/experiments/new': typeof DashboardExperimentsNewRoute
   '/dashboard/products/new': typeof DashboardProductsNewRoute
@@ -143,6 +151,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/campaigns/$id': typeof DashboardCampaignsIdRoute
   '/dashboard/campaigns/new': typeof DashboardCampaignsNewRoute
+  '/dashboard/campaigns/parity-groups': typeof DashboardCampaignsParityGroupsRoute
   '/dashboard/experiments/$id': typeof DashboardExperimentsIdRoute
   '/dashboard/experiments/new': typeof DashboardExperimentsNewRoute
   '/dashboard/products/new': typeof DashboardProductsNewRoute
@@ -163,6 +172,7 @@ export interface FileRoutesById {
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/campaigns/$id': typeof DashboardCampaignsIdRoute
   '/dashboard/campaigns/new': typeof DashboardCampaignsNewRoute
+  '/dashboard/campaigns/parity-groups': typeof DashboardCampaignsParityGroupsRoute
   '/dashboard/experiments/$id': typeof DashboardExperimentsIdRoute
   '/dashboard/experiments/new': typeof DashboardExperimentsNewRoute
   '/dashboard/products/new': typeof DashboardProductsNewRoute
@@ -184,6 +194,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/dashboard/campaigns/$id'
     | '/dashboard/campaigns/new'
+    | '/dashboard/campaigns/parity-groups'
     | '/dashboard/experiments/$id'
     | '/dashboard/experiments/new'
     | '/dashboard/products/new'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/campaigns/$id'
     | '/dashboard/campaigns/new'
+    | '/dashboard/campaigns/parity-groups'
     | '/dashboard/experiments/$id'
     | '/dashboard/experiments/new'
     | '/dashboard/products/new'
@@ -221,6 +233,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/dashboard/campaigns/$id'
     | '/dashboard/campaigns/new'
+    | '/dashboard/campaigns/parity-groups'
     | '/dashboard/experiments/$id'
     | '/dashboard/experiments/new'
     | '/dashboard/products/new'
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCampaignsNewRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/campaigns/parity-groups': {
+      id: '/dashboard/campaigns/parity-groups'
+      path: '/campaigns/parity-groups'
+      fullPath: '/dashboard/campaigns/parity-groups'
+      preLoaderRoute: typeof DashboardCampaignsParityGroupsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/experiments/': {
       id: '/dashboard/experiments/'
       path: '/experiments'
@@ -368,6 +388,7 @@ interface DashboardRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardCampaignsIdRoute: typeof DashboardCampaignsIdRoute
   DashboardCampaignsNewRoute: typeof DashboardCampaignsNewRoute
+  DashboardCampaignsParityGroupsRoute: typeof DashboardCampaignsParityGroupsRoute
   DashboardExperimentsIdRoute: typeof DashboardExperimentsIdRoute
   DashboardExperimentsNewRoute: typeof DashboardExperimentsNewRoute
   DashboardProductsNewRoute: typeof DashboardProductsNewRoute
@@ -382,6 +403,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardCampaignsIdRoute: DashboardCampaignsIdRoute,
   DashboardCampaignsNewRoute: DashboardCampaignsNewRoute,
+  DashboardCampaignsParityGroupsRoute: DashboardCampaignsParityGroupsRoute,
   DashboardExperimentsIdRoute: DashboardExperimentsIdRoute,
   DashboardExperimentsNewRoute: DashboardExperimentsNewRoute,
   DashboardProductsNewRoute: DashboardProductsNewRoute,

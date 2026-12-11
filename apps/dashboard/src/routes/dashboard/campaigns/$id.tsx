@@ -17,6 +17,7 @@ import { providerLogo } from '~/components/integrations/providers'
 import { btnPrimary, btnSecondary, Spinner } from '~/components/ui/page'
 import { ClipboardIcon } from '~/components/ui/clipboard-icon'
 import { ErrorText, LifecycleStatus, ToneIcon } from '~/components/ui/status'
+import { CodeAndDomainFields, codeAndDomainValues, domainsToText } from '~/components/code-and-domain-fields'
 
 export const Route = createFileRoute('/dashboard/campaigns/$id')({
   component: CampaignDetailPage,
@@ -92,6 +93,9 @@ function CampaignDetailPage() {
   const [editProviderProductId, setEditProviderProductId] = useState('')
   const [editCharm, setEditCharm] = useState<CharmPricingStrategy>('none')
   const [editMaxDiscount, setEditMaxDiscount] = useState(50)
+  const [editPrefix, setEditPrefix] = useState('')
+  const [editDomainsText, setEditDomainsText] = useState('')
+  const editCodeAndDomains = codeAndDomainValues(editPrefix, editDomainsText)
 
   const startEditing = () => {
     if (!campaign) return
@@ -102,6 +106,8 @@ function CampaignDetailPage() {
     setEditProviderProductId(campaign.providerProductId ?? '')
     setEditCharm(campaign.charmPricingStrategy)
     setEditMaxDiscount(campaign.maxDiscountPercent)
+    setEditPrefix(campaign.couponPrefix ?? '')
+    setEditDomainsText(domainsToText(campaign.allowedDomains))
     setIsEditing(true)
   }
 
@@ -267,6 +273,9 @@ curl "${snippetApiBase}/v1/banner/config/${publicKey}${productQuery}"
       integrationId: editIntegrationId === NO_INTEGRATION ? null : editIntegrationId,
       charmPricingStrategy: editCharm,
       maxDiscountPercent: editMaxDiscount,
+      // A campaign Dodo charges country prices for has no codes: its prefix stays as it is.
+      ...(editCountryPrices ? {} : { couponPrefix: editCodeAndDomains.couponPrefix }),
+      allowedDomains: editCodeAndDomains.allowedDomains,
     })
   }
 
@@ -582,7 +591,16 @@ curl "${snippetApiBase}/v1/banner/config/${publicKey}${productQuery}"
                   label="Charm Pricing"
                   value={campaign.charmPricingStrategy === 'none' ? 'Off' : formatLabel(campaign.charmPricingStrategy)}
                 />
+                {campaign.discountDelivery !== 'provider_price' && (
+                  <SettingsCard label="Coupon Prefix" value={campaign.couponPrefix ? campaign.couponPrefix.toUpperCase() : 'PPP (default)'} />
+                )}
                 <SettingsCard label="Created" value={new Date(campaign.createdAt).toLocaleDateString()} numeric />
+                <div className="sm:col-span-2">
+                  <SettingsCard
+                    label="Allowed Domains"
+                    value={campaign.allowedDomains && campaign.allowedDomains.length > 0 ? campaign.allowedDomains.join(', ') : 'Every site'}
+                  />
+                </div>
               </div>
 
               {/* Auto-apply needs an integration: without one no code exists at the provider. */}
@@ -820,13 +838,23 @@ curl "${snippetApiBase}/v1/banner/config/${publicKey}${productQuery}"
                   />
                 )}
                 {editCountryPricesProblem && <ErrorText>{editCountryPricesProblem}</ErrorText>}
+
+                <CodeAndDomainFields
+                  prefix={editPrefix}
+                  onPrefixChange={setEditPrefix}
+                  domainsText={editDomainsText}
+                  onDomainsTextChange={setEditDomainsText}
+                  showPrefix={!editCountryPrices}
+                  editingExisting
+                  idPrefix="edit-campaign"
+                />
               </div>
 
               <div className="flex items-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={handleSave}
-                  disabled={updateCampaign.isPending || !editName.trim() || editBlockedByIntegration || !!editCountryPricesProblem}
+                  disabled={updateCampaign.isPending || !editName.trim() || editBlockedByIntegration || !!editCountryPricesProblem || !!editCodeAndDomains.problem}
                   className={btnPrimary}
                 >
                   {updateCampaign.isPending ? 'Saving…' : 'Save changes'}

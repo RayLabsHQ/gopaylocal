@@ -5,11 +5,11 @@ description: Roles, permissions, product access and invitations in a GoPayLocal 
 
 import { Aside } from '@astrojs/starlight/components';
 
-A workspace has one owner and any number of admins and members (up to your plan's seat limit). Each person's role decides what they can do. The API enforces every rule below, and the dashboard hides the controls your role can't use.
+A workspace has at least one owner, and any number of admins and members (up to your plan's seat limit). Each person's role decides what they can do. The API enforces every rule below, and the dashboard hides the controls your role can't use.
 
 ## Roles
 
-- **Owner**: the person who created the workspace. Can do everything, and is the only one who manages the team, billing, and the workspace itself.
+- **Owner**: the person who created the workspace, and anyone an owner makes an owner. Owners can do everything, and only owners manage the team, billing, and the workspace itself.
 - **Admin**: runs the workspace's setup (products, parity groups, integrations, API keys) and all campaigns. Cannot invite or remove people, change billing, or rename or delete the workspace.
 - **Member**: works on campaigns, A/B tests, banners and analytics for the products they have access to. Cannot change workspace-wide setup.
 
@@ -129,14 +129,14 @@ A secret key belongs to the workspace, not to the person who created it.
 Product access applies only to members, because owners and admins always work on every product.
 
 - A new member gets access to **all products**.
-- The owner can limit a member to specific products under **Settings > Team > Manage access**.
+- An owner can limit a member to specific products: on the member's row in **Settings > Team**, open **Manage > Product access**.
 - If a member's list of products is empty, they have access to **no** products. A list never falls back to "all".
 - Deleting a product removes it from every member's list.
 - Removing someone from the workspace deletes their product access. If they are invited back later, they start again with all products.
 
 ## Inviting members
 
-Only the owner can invite people.
+Only owners can invite people.
 
 1. Go to [app.gopaylocal.com](https://app.gopaylocal.com) > **Settings > Team**
 2. Click **Invite member**
@@ -144,7 +144,7 @@ Only the owner can invite people.
 4. Select a role (Member or Admin)
 5. Click **Send invite**
 
-The invited person receives an email with a link to accept. You can also copy the link from the **Pending invitations** list, which only the owner sees. They must sign in with the email address you invited.
+The invited person receives an email with a link to accept. You can also copy the link from the **Pending invitations** list, which only owners see. They must sign in with the email address you invited.
 
 <Aside type="note">
 Invitations expire after 48 hours. Pending invitations count toward your plan's seat limit.
@@ -158,17 +158,28 @@ Invitations expire after 48 hours. Pending invitations count toward your plan's 
 | Pro ($19/mo) | Unlimited |
 | Self-hosted | Unlimited |
 
-## Changing roles, removing people, cancelling invitations, renaming and leaving
+## Managing people
 
-The dashboard has no buttons for these actions yet. Until it does, they are available through Better Auth's organization endpoints under `/api/auth`:
+Owners manage the team in **Settings > Team**. **Manage** on a person's row has:
 
-- changing someone's role (owner only): `organization/update-member-role`;
-- removing someone from the workspace (owner only): `organization/remove-member`;
-- cancelling an invitation (owner only): `organization/cancel-invitation`;
-- renaming the workspace (owner only): `organization/update`;
-- leaving the workspace (anyone): `organization/leave`.
+- **Product access** (members only): which products they work on, see [Product access](#product-access-for-members);
+- **Make admin** or **Make member**: change their role;
+- **Make owner**: give them the owner role too, see [Handing over a workspace](#handing-over-a-workspace);
+- **Remove from workspace**: they lose access straight away and their product access is deleted. Secret API keys they created keep working until you revoke them (see [Secret API keys](#secret-api-keys)).
 
-A workspace can have more than one owner: the owner can give another person the owner role. Better Auth refuses any change that would leave the workspace without an owner.
+In **Pending invitations**, **Cancel** withdraws an invitation: its link stops working and its seat is free again. Under **Workspace**, an owner can rename the workspace (see [Workspace names](#workspace-names)).
+
+### Handing over a workspace
+
+A workspace can have more than one owner. To hand yours over, make the other person an owner, then step down (**Manage** on your own row, **Step down to admin** or **Step down to member**) or leave the workspace. A Pro subscription belongs to the workspace, so it carries on: any owner can open **Settings > Billing > Manage billing**, and GoPayLocal's billing emails go to every owner.
+
+### Leaving a workspace
+
+Anyone can leave a workspace with **Leave workspace** in **Settings > Team**; the dashboard then opens another of your workspaces, or lets you create one. An owner can leave only while another owner remains. The last owner can't step down, be removed or leave: make someone else an owner first, or delete the workspace.
+
+### Through the API
+
+The same actions are Better Auth's organization endpoints under `/api/auth`, with the same rules: `organization/update-member-role`, `organization/remove-member`, `organization/cancel-invitation`, `organization/update` (rename) and `organization/leave`.
 
 ## Workspace names
 
@@ -184,7 +195,7 @@ Invitation emails say "a workspace" instead of the name when the name contains a
 
 ## Deleting a workspace
 
-Only the owner can delete a workspace, from the **Danger zone** at the bottom of **Settings > Team**. Deleting a workspace permanently removes:
+Only an owner can delete a workspace, from the **Danger zone** at the bottom of **Settings > Team**. Deleting a workspace permanently removes:
 
 - its products, campaigns, A/B tests, coupons and parity groups;
 - its API keys and integrations;

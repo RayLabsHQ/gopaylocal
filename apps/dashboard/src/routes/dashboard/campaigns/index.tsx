@@ -8,7 +8,7 @@ import { useEnv } from '~/lib/env'
 import { usePermissions } from '~/lib/permissions'
 import { formatPrice } from '~/lib/format'
 import { providerLogo, providerName } from '~/components/integrations/providers'
-import { btnPrimary, EmptyState, PageHeader, Spinner } from '~/components/ui/page'
+import { btnPrimary, btnSecondary, EmptyState, PageHeader, Spinner } from '~/components/ui/page'
 import { ErrorText, LifecycleStatus } from '~/components/ui/status'
 
 export const Route = createFileRoute('/dashboard/campaigns/')({
@@ -68,11 +68,16 @@ function CampaignsPage() {
         title="Campaigns"
         description="A campaign decides how much each country gets off, and how the discount reaches the buyer."
         actions={
-          canCreate && (
-            <Link to="/dashboard/campaigns/new" className={btnPrimary}>
-              New campaign
+          <>
+            <Link to="/dashboard/campaigns/parity-groups" className={btnSecondary}>
+              Parity groups
             </Link>
-          )
+            {canCreate && (
+              <Link to="/dashboard/campaigns/new" className={btnPrimary}>
+                New campaign
+              </Link>
+            )}
+          </>
         }
       />
 

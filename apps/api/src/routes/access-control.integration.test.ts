@@ -345,6 +345,52 @@ describe("Access control (full Worker)", () => {
       expect((await memberRowId(t.orgId, member.user.id)).role).toBe("admin");
     });
 
+    // The dashboard's Team tab hands a workspace over this way: make someone an
+    // owner, then step down or leave. Better Auth keeps one owner at all times.
+    it("hands a workspace over: a second owner, then the first steps down and the last owner can't leave", async () => {
+      const t = await proTenant(client, "Handover Org");
+      const next = await joinAs(client, t, "member");
+      const nextRow = await memberRowId(t.orgId, next.user.id);
+      const firstRow = await memberRowId(t.orgId, t.user.id);
+      const post = (path: string, who: { cookie: string }, json: Record<string, unknown>) =>
+        client.request(`/api/auth/organization/${path}`, { method: "POST", headers: as(who), json });
+
+      // The only owner can't step down or leave.
+      const earlyStepDown = await post("update-member-role", t, { memberId: firstRow.id, role: "admin", organizationId: t.orgId });
+      expect(earlyStepDown.status).toBe(400);
+      const earlyLeave = await post("leave", t, { organizationId: t.orgId });
+      expect(earlyLeave.status).toBe(400);
+      expect((await memberRowId(t.orgId, t.user.id)).role).toBe("owner");
+
+      // A member can't make themselves an owner.
+      const selfPromote = await post("update-member-role", next, { memberId: nextRow.id, role: "owner", organizationId: t.orgId });
+      expect(selfPromote.status).toBe(403);
+
+      const promote = await post("update-member-role", t, { memberId: nextRow.id, role: "owner", organizationId: t.orgId });
+      expect(promote.status).toBe(200);
+      expect((await memberRowId(t.orgId, next.user.id)).role).toBe("owner");
+
+      // With two owners, the first steps down; the new owner now manages the team.
+      const stepDown = await post("update-member-role", t, { memberId: firstRow.id, role: "admin", organizationId: t.orgId });
+      expect(stepDown.status).toBe(200);
+      expect((await memberRowId(t.orgId, t.user.id)).role).toBe("admin");
+      const invites = await client.request(`/v1/teams/${t.orgId}/invitations`, { headers: as(next) });
+      expect(invites.status).toBe(200);
+
+      // The new owner is now the only owner, so can't leave; the former owner can.
+      const lastLeave = await post("leave", next, { organizationId: t.orgId });
+      expect(lastLeave.status).toBe(400);
+      const leave = await post("leave", t, { organizationId: t.orgId });
+      expect(leave.status).toBe(200);
+      const left = await getTestDb()
+        .select({ id: members.id })
+        .from(members)
+        .where(and(eq(members.organizationId, t.orgId), eq(members.userId, t.user.id)));
+      expect(left).toHaveLength(0);
+      const after = await client.request(`/v1/teams/${t.orgId}/products`, { headers: as(t) });
+      expect(after.status).toBe(403);
+    });
+
     it("a member in good standing still uses the organization routes (set-active, invite, get-full-organization)", async () => {
       const t = await proTenant(client, "Healthy Org");
       const setActive = await client.request("/api/auth/organization/set-active", {

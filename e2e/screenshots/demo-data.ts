@@ -38,6 +38,18 @@ export const members = [
   { id: "member_demo", userId: user.id, name: user.name, email: user.email, image: null, role: "owner", createdAt: "2026-10-01T09:00:00.000Z" },
 ];
 
+/** A Pro workspace with a team: the Team tab's screenshot. */
+export const team = {
+  members: [
+    ...members,
+    { id: "member_sam", userId: "user_sam", name: "Sam Rivera", email: "sam@example.com", image: null, role: "admin", createdAt: "2026-10-14T09:00:00.000Z" },
+    { id: "member_kai", userId: "user_kai", name: "Kai Moreau", email: "kai@example.com", image: null, role: "member", createdAt: "2026-11-02T09:00:00.000Z" },
+  ],
+  invitations: [
+    { id: "inv_demo", email: "lee@example.com", role: "member", status: "pending", expiresAt: "2026-12-18T09:00:00.000Z", createdAt: "2026-12-04T09:00:00.000Z" },
+  ],
+};
+
 export const usage = {
   plan: "pro",
   billingEnabled: true,
@@ -244,6 +256,14 @@ export const fxRates: FxRatesView = {
 
 /** GET /parity-groups: none of its own, so a Group campaign uses the five default tiers. */
 export const parityGroups: unknown[] = [];
+
+/** A workspace with parity groups of its own: the Parity groups page. */
+export const ownParityGroups = [
+  { id: "pg_full", name: "Full price", discountPercent: 0, sortOrder: 1, countries: ["US", "CA", "GB", "DE", "FR", "NL", "AU", "CH", "SE", "JP"] },
+  { id: "pg_eu", name: "Central Europe", discountPercent: 25, sortOrder: 2, countries: ["PL", "CZ", "HU", "RO", "PT", "GR"] },
+  { id: "pg_latam", name: "Latin America", discountPercent: 40, sortOrder: 3, countries: ["BR", "MX", "AR", "CO", "CL", "PE", "UY"] },
+  { id: "pg_asia", name: "South and Southeast Asia", discountPercent: 55, sortOrder: 4, countries: ["IN", "ID", "PH", "VN", "PK", "BD", "LK"] },
+];
 
 /** GET /v1/pricing/pro: a visitor who pays the list price (PLAN_PRICES_USD.pro). */
 export const proPrice = {

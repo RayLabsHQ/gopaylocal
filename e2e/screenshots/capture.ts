@@ -74,15 +74,71 @@ const SHOTS: Shot[] = [
       await page.getByText("Dodo product").first().waitFor();
     },
   },
+  {
+    name: "campaign-settings-edit",
+    path: "/dashboard/campaigns/camp_pro",
+    viewport: { width: 1440, height: 1500 },
+    scenario: connected,
+    steps: async (page) => {
+      await page.getByRole("tab", { name: "Settings" }).click();
+      await page.getByRole("button", { name: "Edit settings" }).click();
+      await page.getByLabel("Coupon Prefix").fill("SAVE");
+      await page.getByLabel("Allowed Domains").fill("shop.example.com\nhttps://www.Example.com/pricing");
+    },
+  },
+  { name: "parity-groups-default", path: "/dashboard/campaigns/parity-groups", viewport: { width: 1440, height: 900 }, scenario: connected },
+  {
+    name: "parity-groups",
+    path: "/dashboard/campaigns/parity-groups",
+    viewport: { width: 1440, height: 760 },
+    scenario: { ...connected, parityGroups: demo.ownParityGroups },
+  },
+  {
+    name: "parity-group-edit",
+    path: "/dashboard/campaigns/parity-groups",
+    viewport: { width: 1440, height: 1000 },
+    scenario: { ...connected, parityGroups: demo.ownParityGroups },
+    steps: async (page) => {
+      await page.getByRole("button", { name: "Edit Latin America" }).click();
+      await page.getByLabel("Chosen only").check();
+      await page.getByRole("heading", { name: "Edit group" }).waitFor();
+    },
+  },
   { name: "ab-test", path: "/dashboard/experiments/exp_launch", viewport: { width: 1440, height: 1240 }, scenario: connected },
   { name: "ab-tests", path: "/dashboard/experiments", viewport: { width: 1440, height: 640 }, scenario: connected },
   { name: "products", path: "/dashboard/products", viewport: { width: 1440, height: 760 }, scenario: connected },
+  {
+    name: "product-edit",
+    path: "/dashboard/products",
+    viewport: { width: 1440, height: 900 },
+    scenario: connected,
+    steps: async (page) => {
+      await page.getByRole("button", { name: /^Edit / }).first().click();
+      await page.getByRole("heading", { name: "Edit product" }).waitFor();
+    },
+  },
   { name: "settings-billing", path: "/dashboard/settings?tab=billing", viewport: { width: 1440, height: 900 }, scenario: connected },
   {
     name: "settings-billing-free",
     path: "/dashboard/settings?tab=billing",
     viewport: { width: 1440, height: 1240 },
     scenario: { ...connected, billing: demo.freeBilling, usage: demo.freeUsage },
+  },
+  {
+    name: "settings-team",
+    path: "/dashboard/settings?tab=team",
+    viewport: { width: 1440, height: 1400 },
+    scenario: {
+      ...connected,
+      members: demo.team.members,
+      invitations: demo.team.invitations,
+      // Three people and a pending invitation: four seats, as the API counts them.
+      usage: { ...demo.usage, meters: { ...demo.usage.meters, teamMembers: { current: 4, max: null } } },
+    },
+    steps: async (page) => {
+      await page.getByRole("button", { name: "Manage Kai Moreau" }).click();
+      await page.getByRole("menuitem", { name: "Make owner…" }).waitFor();
+    },
   },
   { name: "settings-api-keys", path: "/dashboard/settings?tab=api-keys", viewport: { width: 1440, height: 1100 }, scenario: connected },
   { name: "overview-test-mode", path: "/dashboard", viewport: { width: 1440, height: 700 }, scenario: connected, env: "test" },
@@ -155,6 +211,9 @@ async function startDashboard(port: number): Promise<ChildProcess> {
     // Only what Vite needs: the dashboard is pointed at the fake API.
     env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", VITE_API_URL: API_ORIGIN },
     stdio: ["ignore", "pipe", "pipe"],
+    // Its own process group, so stopDashboard ends Vite too and not only pnpm
+    // (a Vite left running keeps the pipes open and this script never exits).
+    detached: true,
   });
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
@@ -166,8 +225,17 @@ async function startDashboard(port: number): Promise<ChildProcess> {
     }
     await new Promise((r) => setTimeout(r, 300));
   }
-  child.kill();
+  stopDashboard(child);
   throw new Error("the dashboard dev server didn't start within 60 s");
+}
+
+function stopDashboard(child: ChildProcess) {
+  if (child.pid === undefined || child.exitCode !== null) return;
+  try {
+    process.kill(-child.pid, "SIGTERM");
+  } catch {
+    child.kill();
+  }
 }
 
 async function main() {
@@ -208,7 +276,7 @@ async function main() {
     }
   } finally {
     await browser.close();
-    server.kill();
+    stopDashboard(server);
   }
   if (unhandled.size > 0) console.log(`not in the demo data:\n  ${[...unhandled].sort().join("\n  ")}`);
 }

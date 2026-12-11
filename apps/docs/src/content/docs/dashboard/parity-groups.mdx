@@ -7,8 +7,20 @@ import { Aside } from '@astrojs/starlight/components';
 
 Parity groups (also called tiers) group countries by purchasing power and give each group one discount. They belong to the workspace and are shared by all its campaigns.
 
+A new workspace starts with no parity groups. While it has none, **Group-based tiers** campaigns use the [default tiers](#default-tiers), and **Custom per-country** campaigns give 0% to countries without their own percentage. **PPP Factor** campaigns don't use parity groups.
+
+## Editing Parity Groups
+
+Open **Campaigns > Parity groups**. Owners and admins can change them; members can see them.
+
+- **Copy the default tiers** (shown while the workspace has no groups) copies the five default tiers in as your own groups, so you can edit them.
+- **Add group** (or **Start from an empty group**) creates a group: a name, a discount from 0 to 100%, and its countries.
+- **Edit** on a group changes its name, discount or countries, or deletes it.
+
+The page keeps each country in one group: choosing a country that is in another group moves it here when you save. It also lists the countries in no group, which get no group discount.
+
 <Aside type="caution">
-The dashboard has no parity-groups screen yet, and a new workspace starts with no parity groups. While it has none, **Group-based tiers** campaigns use the [default tiers](#default-tiers), and **Custom per-country** campaigns give 0% to countries without their own percentage. **PPP Factor** campaigns don't use parity groups.
+Your first group replaces the default tiers entirely. A Group-based tiers campaign then uses only your own groups, so a country in none of them gets no discount. To change the default tiers rather than start over, copy them first. Deleting your last group brings the default tiers back.
 </Aside>
 
 ## What Parity Groups Are Used For
@@ -23,7 +35,7 @@ Any change to a parity group updates what the banner serves, usually within abou
 
 ## Default Tiers
 
-GoPayLocal ships a default 5-tier setup. **Group-based tiers** campaigns use it while your workspace has no parity groups of its own; creating any group of your own replaces it entirely. The tiers are not stored in your workspace. Through the [Parity Groups API](/api/parity-groups/#seed-default-tiers), `POST /v1/teams/:orgId/parity-groups/seed-defaults` copies them in as your own groups, so you can edit them; it is refused (`409`) when the workspace already has groups.
+GoPayLocal ships a default 5-tier setup. **Group-based tiers** campaigns use it while your workspace has no parity groups of its own; creating any group of your own replaces it entirely. The tiers are not stored in your workspace. **Copy the default tiers** on the Parity groups page, or `POST /v1/teams/:orgId/parity-groups/seed-defaults` in the [Parity Groups API](/api/parity-groups/#seed-default-tiers), copies them in as your own groups, so you can edit them; it is refused (`409`) when the workspace already has groups.
 
 | Tier | Discount | Countries |
 |---|---|---|

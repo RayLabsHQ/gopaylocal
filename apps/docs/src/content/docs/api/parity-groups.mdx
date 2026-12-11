@@ -7,7 +7,7 @@ import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
 A parity group gives a set of countries one discount. **Group-based tiers** campaigns price each country from its group, and **Custom per-country** campaigns use the group for countries without their own percentage. While a workspace has no parity groups at all, Group-based tiers campaigns use GoPayLocal's five default tiers instead. As soon as it has any group of its own (even one with no countries), only its own groups are used, never a mix. See [Parity Groups](/dashboard/parity-groups/) for how the discounts are worked out.
 
-The dashboard has no screen for parity groups; these endpoints are the way to manage them.
+The dashboard edits parity groups under **Campaigns > Parity groups**; these endpoints do the same from your own code.
 
 <Aside type="note">
 These endpoints sit under `/v1/teams/{orgId}/` and accept a [secret API key](/api/authentication/#secret-keys) (`Authorization: Bearer gpl_sk_...`) or the dashboard session. Everyone in the workspace can list parity groups. Creating, editing and deleting them needs a secret key, or the owner or admin role; members get `403`.

@@ -1,13 +1,15 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { PLAN_PRICES_USD } from '@gopaylocal/shared'
-import { api } from '~/lib/api'
+import { api, type Product } from '~/lib/api'
 import { getActiveTeamId, useSession } from '~/lib/auth'
 import { useEnv } from '~/lib/env'
 import { usePermissions } from '~/lib/permissions'
 import { formatDate, formatPrice } from '~/lib/format'
 import { btnPrimary, btnSecondary, EmptyState, PageHeader, Spinner } from '~/components/ui/page'
 import { ErrorText, ToneIcon } from '~/components/ui/status'
+import { EditProductPanel } from '~/components/edit-product-panel'
 
 export const Route = createFileRoute('/dashboard/products/')({
   component: ProductsPage,
@@ -21,6 +23,10 @@ function ProductsPage() {
   const { can } = usePermissions()
   const canCreate = can('products.create')
   const canCreateCampaign = can('campaigns.create')
+  // Editing is products.update (a member too, for the products they can work
+  // on); deleting is products.delete. The panel shows what the role allows.
+  const canOpenPanel = can('products.update') || can('products.delete')
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const { data: products = [], isPending, error, refetch } = useQuery({
     queryKey: ['products', teamId, env],
@@ -40,6 +46,7 @@ function ProductsPage() {
   // remaining is null when unlimited (Pro, self-hosted): never at the limit.
   const atLimit = usage?.remaining != null && usage.remaining <= 0
   const canUpgrade = usage?.billingEnabled !== false && usage?.selfHosted !== true
+  const editingProduct: Product | undefined = products.find((p) => p.id === editingId)
 
   return (
     <div className="flex max-w-[1080px] flex-col gap-6">
@@ -124,6 +131,7 @@ function ProductsPage() {
                 <th scope="col" className="px-4 py-3 text-right font-semibold">Full price</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Campaigns</th>
                 <th scope="col" className="px-6 py-3 font-semibold">Added</th>
+                {canOpenPanel && <th scope="col" className="w-0 px-6 py-3"><span className="sr-only">Actions</span></th>}
               </tr>
             </thead>
             <tbody>
@@ -156,6 +164,18 @@ function ProductsPage() {
                       )}
                     </td>
                     <td className="whitespace-nowrap px-6 py-3.5 tabular-nums text-text-secondary">{formatDate(p.createdAt)}</td>
+                    {canOpenPanel && (
+                      <td className="whitespace-nowrap px-6 py-3.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(p.id)}
+                          aria-label={`Edit ${p.name}`}
+                          className="text-[13px] font-medium text-brand-text hover:underline"
+                        >
+                          Edit
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 )
               })}
@@ -163,6 +183,16 @@ function ProductsPage() {
           </table>
         )}
       </div>
+
+      {editingProduct && (
+        <EditProductPanel
+          key={editingProduct.id}
+          teamId={teamId}
+          product={editingProduct}
+          campaigns={campaigns.filter((c) => c.productId === editingProduct.id)}
+          onClose={() => setEditingId(null)}
+        />
+      )}
 
       <p className="text-[13px] text-text-muted">
         {env === 'live' ? 'Live mode' : 'Test mode'}. A product belongs to the mode it was added in; {env === 'live' ? 'test' : 'live'} products are

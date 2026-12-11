@@ -12,17 +12,9 @@ checked against it, and the README and the docs do not describe these as availab
   does not change what the banner serves. The one way to skip codes today is a Dodo
   Payments campaign set to country prices at Dodo (`provider_price`), where Dodo charges
   each country's price by billing country.
-- **A parity-group editor in the dashboard.** Parity groups (your own discount tiers)
-  can be created and edited only through the API (`/v1/teams/:orgId/parity-groups`).
-  A Group campaign in a workspace with no groups of its own uses the five default tiers.
 - **Per-country percentages in the campaign form.** A Custom campaign's own percentage
   for each country (`discountOverrides`) can be set only through the API; the form saves
   the campaign without them.
-- **Coupon prefix and allowed domains in the dashboard.** The API accepts a campaign's
-  `couponPrefix` and `allowedDomains`; no dashboard screen sets them.
-- **Editing and deleting products in the dashboard.** The dashboard lists and creates
-  products. Editing and deleting go through the API
-  (`PATCH` and `DELETE /v1/teams/:orgId/products/:id`).
 - **Separate live and test API keys.** A key has no environment. Test mode is a setting
   on products and campaigns.
 - **Analytics filters.** Analytics come as an overview and as breakdowns by country and
@@ -32,12 +24,6 @@ checked against it, and the README and the docs do not describe these as availab
   (`request.cf.country`); no query parameter or header changes it.
 - **Outgoing webhooks.** GoPayLocal receives webhooks from your payment platform; it
   sends none to you.
-- **Team management in the dashboard beyond inviting.** Removing a member, changing a
-  role, cancelling an invitation, renaming the workspace, leaving it and handing over
-  ownership work through the API (Better Auth's `/api/auth/organization/*` routes), with
-  the permissions in [`packages/shared/src/permissions`](packages/shared/src/permissions).
-  The dashboard can invite people, copy invitation links, set a member's product access
-  and delete the workspace.
 - **Whop checkout links that fill in the code.** Whop's API reference has no parameter for
   it (`promoCode` appears only in a Whop blog post), so the docs tell Whop customers to type
   the code.
