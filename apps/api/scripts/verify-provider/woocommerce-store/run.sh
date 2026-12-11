@@ -126,6 +126,10 @@ API_KEY="$(jq -er '.consumer_key + ":" + .consumer_secret' "$WORK/store.json")"
 echo "::add-mask::$(jq -er '.consumer_secret' "$WORK/store.json")"
 VERSIONS="WordPress $(jq -er '.wordpress' "$WORK/store.json"), WooCommerce $(jq -er '.woocommerce' "$WORK/store.json"), over HTTPS at $STORE_URL (a throwaway store inside the job)."
 echo "$VERSIONS"
+# The images are pulled by tag, so name the exact ones: a night that breaks with
+# no change in WordPress or WooCommerce can then be traced to an image update.
+docker image inspect --format '{{index .RepoTags 0}} {{index .RepoDigests 0}} (built {{.Created}})' \
+  wordpress:apache wordpress:cli mariadb:11 caddy:2 || true
 
 code="$(store_curl -o /dev/null -w '%{http_code}' "$STORE_URL/wp-json/wc/v3/")"
 [ "$code" = "200" ] || die "the store's REST API answered $code at $STORE_URL/wp-json/wc/v3/"
@@ -220,7 +224,18 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 cat "$WORK/capture.log"
-[ -s "$WORK/delivery.json" ] || die "no webhook arrived"
+if [ ! -s "$WORK/delivery.json" ]; then
+  # Say why from the log alone: the runtime, the delivery actions WooCommerce
+  # queued and what Action Scheduler recorded for them, then one more run of
+  # the queue with its output shown. Everything here is about the throwaway store.
+  echo "-- no delivery arrived; what the store reports:"
+  wp --info 2>&1 | grep -E '^(PHP version|WP-CLI version)' || true
+  wp db query "SELECT VERSION() AS mariadb" 2>&1 || true
+  wp db query "SELECT action_id, hook, status, scheduled_date_gmt FROM wp_actionscheduler_actions ORDER BY action_id DESC LIMIT 10" 2>&1 || true
+  wp db query "SELECT action_id, LEFT(message, 300) AS message FROM wp_actionscheduler_logs ORDER BY log_id DESC LIMIT 15" 2>&1 || true
+  wp action-scheduler run 2>&1 | tail -n 20 || true
+  die "no webhook arrived"
+fi
 wait "$CAPTURE_PID" || die "the webhook receiver failed"
 CAPTURE_PID=""
 jq -r '.headers | to_entries[] | select(.key | test("^x-wc-webhook-(topic|resource|event|source|id|delivery-id)$"; "i")) | "\(.key): \(.value)"' "$WORK/delivery.json"
