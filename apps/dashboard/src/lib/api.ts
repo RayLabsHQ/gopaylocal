@@ -150,6 +150,39 @@ export type ApiKey = {
   createdBy: { id: string; name: string | null } | null
 }
 
+/** A Webflow site GoPayLocal added the banner to, and with what. */
+export type WebflowInstalledSite = {
+  siteId: string
+  siteName: string
+  // Null once the key was revoked (the site still has the old one).
+  publicKeyId: string | null
+  productId: string | null
+  noStorage: boolean
+  scriptVersion: string
+  updatedAt: string
+}
+
+export type WebflowStatus = {
+  // False when this deployment has no Webflow app set up: hide Webflow.
+  available: boolean
+  connected: boolean
+  // "reconnect": Webflow stopped accepting GoPayLocal's access.
+  status: 'active' | 'reconnect' | null
+  connectedAt: string | null
+  connectedBy: { id: string; name: string | null } | null
+  sites: WebflowInstalledSite[]
+}
+
+/** A site the Webflow user gave GoPayLocal access to. */
+export type WebflowSite = {
+  id: string
+  name: string
+  domains: string[]
+  installed: WebflowInstalledSite | null
+}
+
+export type WebflowSiteSettings = { publicKeyId: string; productId: string | null; noStorage: boolean }
+
 export type TeamMember = {
   id: string
   userId: string
@@ -557,6 +590,36 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ productIds, environment: env }),
       }).then((r) => r.data),
+  },
+
+  webflow: {
+    status: (teamId: string) =>
+      apiFetch<{ data: WebflowStatus }>(`/v1/teams/${teamId}/webflow`).then((r) => r.data),
+    // Webflow's address to send the browser to, with a state for this workspace and person.
+    authorize: (teamId: string) =>
+      apiFetch<{ data: { url: string } }>(`/v1/teams/${teamId}/webflow/authorize`, { method: 'POST' }).then((r) => r.data),
+    connect: (teamId: string, code: string, state: string) =>
+      apiFetch<{ data: { connected: true } }>(`/v1/teams/${teamId}/webflow/connect`, {
+        method: 'POST',
+        body: JSON.stringify({ code, state }),
+      }).then((r) => r.data),
+    sites: (teamId: string) =>
+      apiFetch<{ data: WebflowSite[] }>(`/v1/teams/${teamId}/webflow/sites`).then((r) => r.data),
+    install: (teamId: string, siteId: string, settings: WebflowSiteSettings) =>
+      apiFetch<{ data: { site: WebflowInstalledSite; publishNeeded: boolean } }>(
+        `/v1/teams/${teamId}/webflow/sites/${encodeURIComponent(siteId)}`,
+        { method: 'PUT', body: JSON.stringify(settings) },
+      ).then((r) => r.data),
+    remove: (teamId: string, siteId: string) =>
+      apiFetch<{ data: { removed: true; publishNeeded: boolean } }>(
+        `/v1/teams/${teamId}/webflow/sites/${encodeURIComponent(siteId)}`,
+        { method: 'DELETE' },
+      ).then((r) => r.data),
+    disconnect: (teamId: string) =>
+      apiFetch<{ data: { disconnected: true; notRemoved: { siteId: string; siteName: string }[]; publishNeeded: boolean } }>(
+        `/v1/teams/${teamId}/webflow`,
+        { method: 'DELETE' },
+      ).then((r) => r.data),
   },
 
   parityGroups: {

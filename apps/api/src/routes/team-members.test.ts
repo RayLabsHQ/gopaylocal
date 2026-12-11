@@ -195,7 +195,8 @@ describe("DELETE /v1/teams/:orgId (owner)", () => {
   });
 
   it("leaves provider webhooks alone when the database delete fails", async () => {
-    state.recorder = createSqlRecorder([[], [], [INTEGRATION], [], new Error("connection lost")]);
+    // subscription, API keys, integrations, campaigns, Webflow connection, then the transaction fails.
+    state.recorder = createSqlRecorder([[], [], [INTEGRATION], [], [], new Error("connection lost")]);
 
     const res = await deleteWorkspace();
 

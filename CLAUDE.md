@@ -341,6 +341,23 @@ country. Sync: `apps/api/src/services/campaign-country-prices.service.ts` (state
   buyer gets both). Choosing the Dodo product needs access to every product.
 - Disconnecting Dodo pauses these campaigns and removes their prices with the key first.
 
+### Webflow (adding the banner to a site)
+
+GoPayLocal's Webflow app (a Data Client, OAuth) adds the banner to the Webflow sites a
+merchant chose, from the Integrations page's **Your website** section. It is not a payment
+integration: its own tables (`webflow_connections`, `webflow_sites`), routes in
+`apps/api/src/routes/webflow.ts`, logic in `apps/api/src/services/webflow.ts`, docs in
+`platforms/webflow.mdx` and `self-hosting/configuration.mdx#webflow-app`.
+
+- Hidden (status `available: false`, other routes 404) until `WEBFLOW_CLIENT_ID`,
+  `WEBFLOW_CLIENT_SECRET` and a dashboard address are set. Redirect URI:
+  `APP_BASE_URL/dashboard/integrations/webflow` (a dashboard page that posts code and state).
+- Webflow only takes versioned "registered scripts", so the script is a fixed loader
+  (`WEBFLOW_LOADER_SOURCE`, at most 2,000 characters) and the key, product and storage setting
+  are attributes on its tag. Changing the loader needs a new `WEBFLOW_LOADER_VERSION`.
+- Webflow lets other workspaces install the app only once it is on the Webflow Marketplace
+  (public or private). GoPayLocal never publishes a site; the merchant does.
+
 ### Toolchain notes
 
 - TypeScript 7 has no compiler API. `apps/web` (astro check) and the two SDKs (tsup

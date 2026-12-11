@@ -13,6 +13,7 @@ import { PROVIDERS, providerLogo, providerName, type ProviderMeta } from '~/comp
 import { ConnectPanel, type ConnectTarget } from '~/components/integrations/connect-panel'
 import { IntegrationCard, hasKey } from '~/components/integrations/integration-card'
 import { btnPrimary, btnSecondary, LockIcon, LogoTile } from '~/components/integrations/parts'
+import { WebflowCard } from '~/components/integrations/webflow-card'
 import { ErrorText } from '~/components/ui/status'
 
 export const Route = createFileRoute('/dashboard/integrations/')({
@@ -94,6 +95,13 @@ function IntegrationsPage() {
     [integrationsQuery.data],
   )
 
+  // Webflow (adding the banner to a site) is separate from payment platforms,
+  // and hidden on a deployment without a Webflow app.
+  const { data: webflow } = useQuery({
+    queryKey: ['webflow', teamId],
+    queryFn: () => api.webflow.status(teamId),
+    enabled: !!teamId,
+  })
   const { data: usage } = useQuery({
     queryKey: ['billing-usage', teamId],
     queryFn: () => api.billing.usage(teamId),
@@ -379,6 +387,16 @@ function IntegrationsPage() {
             </section>
           )}
         </>
+      )}
+
+      {webflow?.available && (
+        <section aria-labelledby="website-title" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <SectionTitle id="website-title">Your website</SectionTitle>
+            <p className="text-[13px] text-text-muted">Or paste the banner code yourself: it's on each campaign's page.</p>
+          </div>
+          <WebflowCard teamId={teamId} status={webflow} canManage={canManage} />
+        </section>
       )}
 
       <p className="flex items-start gap-2.5 text-[13px] text-text-muted">

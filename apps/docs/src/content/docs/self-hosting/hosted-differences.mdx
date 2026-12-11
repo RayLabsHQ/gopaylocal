@@ -46,7 +46,8 @@ A self-hosted API contacts GoPayLocal's servers for nothing. It connects to:
 - Google and GitHub during sign-in;
 - the public VPN and Tor lists during the daily VPN refresh: `raw.githubusercontent.com` (the X4BNet lists), `check.torproject.org` and `mask-api.icloud.com`;
 - exchange-rate feeds for local prices, four times a day: by default `cdn.jsdelivr.net`, `currency-api.pages.dev` and `api.frankfurter.dev`. Set `FX_RATES_URL` and `FX_RATES_FALLBACK_URL` to your own feeds, or `FX_RATES_URL` to `off` ([Variables](/self-hosting/configuration/#variables));
-- Azure Communication Services, only if you set `ACS_CONNECTION_STRING`.
+- Azure Communication Services, only if you set `ACS_CONNECTION_STRING`;
+- `webflow.com` and `api.webflow.com`, only if you set up a [Webflow app](/self-hosting/configuration/#webflow-app) and a workspace connects it.
 
 The [JavaScript SDK](/js/installation#self-hosting) and the [React provider](/react/provider#self-hosting) call `https://api.gopaylocal.com` unless you pass `apiBase`. The [banner script tag](/banner/installation#self-hosting) calls whichever API served it.
 

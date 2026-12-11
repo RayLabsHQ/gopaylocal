@@ -171,6 +171,13 @@ describe("route guards", () => {
     ["DELETE /v1/teams/:orgId/integrations/:id", "integrations.manage"],
     ["GET /v1/teams/:orgId/integrations/:id/products", "integrations.import"],
     ["POST /v1/teams/:orgId/integrations/:id/products/import", "integrations.import"],
+    ["GET /v1/teams/:orgId/webflow", "integrations.view"],
+    ["POST /v1/teams/:orgId/webflow/authorize", "integrations.manage"],
+    ["POST /v1/teams/:orgId/webflow/connect", "integrations.manage"],
+    ["GET /v1/teams/:orgId/webflow/sites", "integrations.manage"],
+    ["PUT /v1/teams/:orgId/webflow/sites/:siteId", "integrations.manage"],
+    ["DELETE /v1/teams/:orgId/webflow/sites/:siteId", "integrations.manage"],
+    ["DELETE /v1/teams/:orgId/webflow", "integrations.manage"],
   ])("%s is guarded by %s", async (route, permission) => {
     expect((await teamRouteGuards()).get(route)).toBe(permission);
   });
@@ -223,6 +230,7 @@ describe("route guards", () => {
         "GET /v1/teams/:orgId/products/:id",
         "PATCH /v1/teams/:orgId/products/:id",
         "DELETE /v1/teams/:orgId/products/:id",
+        "GET /v1/teams/:orgId/webflow",
       ].sort(),
     );
     expect(byKey.none.sort()).toEqual(
@@ -242,6 +250,12 @@ describe("route guards", () => {
         "GET /v1/teams/:orgId/members/:userId/product-access",
         "PUT /v1/teams/:orgId/members/:userId/product-access",
         "DELETE /v1/teams/:orgId",
+        "POST /v1/teams/:orgId/webflow/authorize",
+        "POST /v1/teams/:orgId/webflow/connect",
+        "GET /v1/teams/:orgId/webflow/sites",
+        "PUT /v1/teams/:orgId/webflow/sites/:siteId",
+        "DELETE /v1/teams/:orgId/webflow/sites/:siteId",
+        "DELETE /v1/teams/:orgId/webflow",
       ].sort(),
     );
   });

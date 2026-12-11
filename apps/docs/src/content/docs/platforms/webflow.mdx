@@ -5,9 +5,30 @@ description: Add GoPayLocal PPP discounts to your Webflow site.
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-Add GoPayLocal to Webflow using the custom code embed feature.
+There are two ways to add the banner to a Webflow site: connect Webflow from the dashboard, or paste the script tag into the site's custom code yourself.
 
-## Installation
+## Connect Webflow from the dashboard
+
+If your dashboard's **Integrations** page has a **Your website** section with Webflow, GoPayLocal can add the banner to your Webflow sites for you. An owner or admin of the workspace connects it.
+
+<Steps>
+
+1. **Connect Webflow.** On **Integrations**, click **Connect Webflow**. Webflow asks which sites GoPayLocal may use; GoPayLocal can only read those sites and add its own script to them. You come back to the Integrations page.
+
+2. **Add the banner to a site.** Click **Add banner** next to the site, choose the public key, the product the site sells (or any product), and whether to store nothing in visitors' browsers, then click **Add banner**.
+
+3. **Publish the site in Webflow.** The banner appears once you publish. GoPayLocal never publishes for you, since publishing makes every pending change in Webflow live.
+
+</Steps>
+
+GoPayLocal adds a small script before `</body>` on every page of the site, with your public key, product and storage setting as attributes. The script adds the [banner script tag](/banner/installation) with them, so the banner works exactly as if you had pasted it. If the page already has the banner script tag, it does nothing.
+
+- **Change** a site's key, product or storage setting, or **Remove** the banner, from the same list. Publish the site again afterwards.
+- **Disconnect** removes the banner from every site GoPayLocal added it to and ends GoPayLocal's access to Webflow. If Webflow refuses the removal for a site, the dashboard names it so you can remove the GoPayLocal app there in Webflow.
+- If Webflow stops accepting GoPayLocal's access (for example after the app was removed in Webflow), the card says **Needs reconnecting**. Sites keep the banner they have; click **Connect again** to change them.
+- If a campaign limits the domains it shows on, add the site's domains to it, including the `webflow.io` address if you test there.
+
+## Paste the script tag
 
 <Steps>
 

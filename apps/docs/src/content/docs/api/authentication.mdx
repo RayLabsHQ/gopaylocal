@@ -137,7 +137,7 @@ A secret key works on every product of its workspace, with the same request and 
 | Banner settings | `GET`, `PUT /banner-configs/:campaignId` | [Campaigns API](/api/campaigns/#banner-settings) |
 | Exchange rates | `GET /fx-rates` | |
 | Parity groups | `GET`, `POST /parity-groups`; `PATCH`, `DELETE /parity-groups/:id`; `PUT /parity-groups/:id/countries`; `POST /parity-groups/seed-defaults` | [Parity Groups API](/api/parity-groups/) |
-| Integrations | `GET /integrations`; `GET /integrations/:id/products`; `POST /integrations/:id/products/import` | [Integrations API](/api/integrations/) |
+| Integrations | `GET /integrations`; `GET /integrations/:id/products`; `POST /integrations/:id/products/import`; `GET /webflow` (whether Webflow is connected, and its sites) | [Integrations API](/api/integrations/) |
 | API keys | `GET /api-keys` (list only) | [API Keys API](/api/api-keys/) |
 | Analytics | `GET /analytics/overview`, `/analytics/by-country`, `/analytics/by-campaign` | [Analytics API](/api/analytics/) |
 
@@ -151,6 +151,7 @@ A secret key can't manage people, money or the keys themselves. These routes ans
 - **Billing:** `GET /billing`, `GET /billing/usage`, `POST /billing/checkout`, `POST /billing/portal`
 - **API key management:** `POST /api-keys` and `DELETE /api-keys/:id`
 - **Integration connections:** `POST /integrations` (connect), `POST /integrations/:id/webhook`, `POST /integrations/:id/test` and `DELETE /integrations/:id` (disconnect)
+- **Webflow:** connecting and disconnecting it, listing its sites, and adding or removing the banner (`/webflow/authorize`, `/webflow/connect`, `/webflow/sites`, `/webflow/sites/:siteId`, `DELETE /webflow`)
 - **The workspace:** `DELETE /v1/teams/{orgId}`
 
 ```json

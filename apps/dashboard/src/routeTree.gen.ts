@@ -24,6 +24,7 @@ import { Route as DashboardExperimentsIndexRouteImport } from './routes/dashboar
 import { Route as DashboardExperimentsIdRouteImport } from './routes/dashboard/experiments/$id'
 import { Route as DashboardExperimentsNewRouteImport } from './routes/dashboard/experiments/new'
 import { Route as DashboardIntegrationsIndexRouteImport } from './routes/dashboard/integrations/index'
+import { Route as DashboardIntegrationsWebflowRouteImport } from './routes/dashboard/integrations/webflow'
 import { Route as DashboardProductsIndexRouteImport } from './routes/dashboard/products/index'
 import { Route as DashboardProductsNewRouteImport } from './routes/dashboard/products/new'
 import { Route as DashboardSettingsIndexRouteImport } from './routes/dashboard/settings/index'
@@ -106,6 +107,12 @@ const DashboardIntegrationsIndexRoute =
     path: '/integrations/',
     getParentRoute: () => DashboardRoute,
   } as any)
+const DashboardIntegrationsWebflowRoute =
+  DashboardIntegrationsWebflowRouteImport.update({
+    id: '/integrations/webflow',
+    path: '/integrations/webflow',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const DashboardProductsIndexRoute = DashboardProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
@@ -135,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/campaigns/parity-groups': typeof DashboardCampaignsParityGroupsRoute
   '/dashboard/experiments/$id': typeof DashboardExperimentsIdRoute
   '/dashboard/experiments/new': typeof DashboardExperimentsNewRoute
+  '/dashboard/integrations/webflow': typeof DashboardIntegrationsWebflowRoute
   '/dashboard/products/new': typeof DashboardProductsNewRoute
   '/dashboard/campaigns/': typeof DashboardCampaignsIndexRoute
   '/dashboard/experiments/': typeof DashboardExperimentsIndexRoute
@@ -154,6 +162,7 @@ export interface FileRoutesByTo {
   '/dashboard/campaigns/parity-groups': typeof DashboardCampaignsParityGroupsRoute
   '/dashboard/experiments/$id': typeof DashboardExperimentsIdRoute
   '/dashboard/experiments/new': typeof DashboardExperimentsNewRoute
+  '/dashboard/integrations/webflow': typeof DashboardIntegrationsWebflowRoute
   '/dashboard/products/new': typeof DashboardProductsNewRoute
   '/dashboard/campaigns': typeof DashboardCampaignsIndexRoute
   '/dashboard/experiments': typeof DashboardExperimentsIndexRoute
@@ -175,6 +184,7 @@ export interface FileRoutesById {
   '/dashboard/campaigns/parity-groups': typeof DashboardCampaignsParityGroupsRoute
   '/dashboard/experiments/$id': typeof DashboardExperimentsIdRoute
   '/dashboard/experiments/new': typeof DashboardExperimentsNewRoute
+  '/dashboard/integrations/webflow': typeof DashboardIntegrationsWebflowRoute
   '/dashboard/products/new': typeof DashboardProductsNewRoute
   '/dashboard/campaigns/': typeof DashboardCampaignsIndexRoute
   '/dashboard/experiments/': typeof DashboardExperimentsIndexRoute
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns/parity-groups'
     | '/dashboard/experiments/$id'
     | '/dashboard/experiments/new'
+    | '/dashboard/integrations/webflow'
     | '/dashboard/products/new'
     | '/dashboard/campaigns/'
     | '/dashboard/experiments/'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns/parity-groups'
     | '/dashboard/experiments/$id'
     | '/dashboard/experiments/new'
+    | '/dashboard/integrations/webflow'
     | '/dashboard/products/new'
     | '/dashboard/campaigns'
     | '/dashboard/experiments'
@@ -236,6 +248,7 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns/parity-groups'
     | '/dashboard/experiments/$id'
     | '/dashboard/experiments/new'
+    | '/dashboard/integrations/webflow'
     | '/dashboard/products/new'
     | '/dashboard/campaigns/'
     | '/dashboard/experiments/'
@@ -360,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIntegrationsIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/integrations/webflow': {
+      id: '/dashboard/integrations/webflow'
+      path: '/integrations/webflow'
+      fullPath: '/dashboard/integrations/webflow'
+      preLoaderRoute: typeof DashboardIntegrationsWebflowRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/products/': {
       id: '/dashboard/products/'
       path: '/products'
@@ -391,6 +411,7 @@ interface DashboardRouteChildren {
   DashboardCampaignsParityGroupsRoute: typeof DashboardCampaignsParityGroupsRoute
   DashboardExperimentsIdRoute: typeof DashboardExperimentsIdRoute
   DashboardExperimentsNewRoute: typeof DashboardExperimentsNewRoute
+  DashboardIntegrationsWebflowRoute: typeof DashboardIntegrationsWebflowRoute
   DashboardProductsNewRoute: typeof DashboardProductsNewRoute
   DashboardCampaignsIndexRoute: typeof DashboardCampaignsIndexRoute
   DashboardExperimentsIndexRoute: typeof DashboardExperimentsIndexRoute
@@ -406,6 +427,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardCampaignsParityGroupsRoute: DashboardCampaignsParityGroupsRoute,
   DashboardExperimentsIdRoute: DashboardExperimentsIdRoute,
   DashboardExperimentsNewRoute: DashboardExperimentsNewRoute,
+  DashboardIntegrationsWebflowRoute: DashboardIntegrationsWebflowRoute,
   DashboardProductsNewRoute: DashboardProductsNewRoute,
   DashboardCampaignsIndexRoute: DashboardCampaignsIndexRoute,
   DashboardExperimentsIndexRoute: DashboardExperimentsIndexRoute,

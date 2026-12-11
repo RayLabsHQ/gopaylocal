@@ -144,6 +144,17 @@ const SHOTS: Shot[] = [
   { name: "overview-test-mode", path: "/dashboard", viewport: { width: 1440, height: 700 }, scenario: connected, env: "test" },
   { name: "overview-phone", path: "/dashboard", viewport: phone, scenario: connected },
   { name: "integrations", path: "/dashboard/integrations", viewport: { width: 1440, height: 1320 }, scenario: connected },
+  {
+    name: "integrations-webflow",
+    path: "/dashboard/integrations",
+    viewport: { width: 1440, height: 1100 },
+    scenario: { ...connected, webflow: demo.webflowStatus },
+    steps: async (page) => {
+      await page.getByRole("button", { name: "Add banner" }).click();
+      await page.getByLabel("Public key").waitFor();
+      await page.locator("#webflow").scrollIntoViewIfNeeded();
+    },
+  },
   { name: "integrations-empty", path: "/dashboard/integrations", viewport: { width: 1440, height: 1080 }, scenario: { integrations: [] } },
   {
     name: "integrations-manage-menu",

@@ -22,6 +22,8 @@ export type Scenario = {
   /** The workspace's people; the owner alone when left out. */
   members?: unknown[];
   invitations?: unknown[];
+  /** Webflow's status; not available on this deployment when left out. */
+  webflow?: unknown;
 };
 
 export async function useFakeApi(page: Page, scenario: Scenario, unhandled: Set<string>) {
@@ -97,6 +99,10 @@ async function answer(
     if (deals) return json({ data: [] });
     return json({ data: kind === "campaigns" ? found : demo.bannerConfig });
   }
+  if (path === `${team}/webflow` && method === "GET") {
+    return json({ data: scenario.webflow ?? { available: false, connected: false, status: null, connectedAt: null, connectedBy: null, sites: [] } });
+  }
+  if (path === `${team}/webflow/sites` && method === "GET") return json({ data: demo.webflowSites });
   if (path === `${team}/integrations` && method === "GET") return json({ data: state.integrations });
   if (path === `${team}/integrations` && method === "POST" && scenario.connect) {
     const { status, body } = scenario.connect;

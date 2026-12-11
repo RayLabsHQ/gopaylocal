@@ -74,6 +74,7 @@ Set from `apps/api` with `pnpm wrangler secret put <NAME>`.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | At least one provider pair | Google sign-in. Enabled only when both are set. | [OAuth setup](/self-hosting/oauth/#google) |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | At least one provider pair | GitHub sign-in. Enabled only when both are set. | [OAuth setup](/self-hosting/oauth/#github) |
 | `ACS_CONNECTION_STRING` | No | Azure Communication Services connection string for GoPayLocal's emails (self-hosted: team invitations and the refused-key notice) | Azure portal. Without it, invitations are created but no email is sent. See [Invitation emails](#invitation-emails). |
+| `WEBFLOW_CLIENT_ID`, `WEBFLOW_CLIENT_SECRET` | No | Your Webflow app, which adds the banner to Webflow sites from the Integrations page. Enabled only when both are set and `APP_BASE_URL` is set. | [Webflow app](#webflow-app) |
 | `DODO_API_KEY`, `DODO_WEBHOOK_SECRET` | No | Hosted billing only | Leave unset. With no webhook secret, the Dodo webhook endpoint rejects every request. |
 
 ### Invitation emails
@@ -87,6 +88,15 @@ Team invitation emails go out through Azure Communication Services and need thre
 If any of them is missing, the invitation is still created but no email is sent, and the API logs a warning naming the missing setting. Invitations work without email: the team settings page in the dashboard has a copy-link button for each pending invitation, and you send that link yourself.
 
 The same settings send one other email on a self-hosted deployment: when a payment provider starts refusing a workspace's saved live key, its owners are told once, with a link to reconnect. The hosted service's other emails (welcome, usage, billing) are about its plans, so a self-hosted deployment never sends them.
+
+### Webflow app
+
+To let your users [connect Webflow](/platforms/webflow/#connect-webflow-from-the-dashboard), a Webflow workspace admin creates an app with a Data Client ([Webflow's guide](https://developers.webflow.com/data/docs/register-an-app): **Settings > Apps & Integrations > App Development > Create an App**):
+
+- **Redirect URI:** `APP_BASE_URL` followed by `/dashboard/integrations/webflow`, for example `https://app.example.com/dashboard/integrations/webflow`;
+- **Scopes:** `sites:read`, `custom_code:read` and `custom_code:write`.
+
+Set its client ID and secret as `WEBFLOW_CLIENT_ID` and `WEBFLOW_CLIENT_SECRET`. `API_BASE_URL` must be an `https` address, since Webflow sites load the banner from it. Until the app is published on the Webflow Marketplace (publicly or privately), Webflow lets only your own Webflow workspace install it.
 
 ## Frontend build variable
 

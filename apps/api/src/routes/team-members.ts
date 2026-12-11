@@ -22,11 +22,14 @@ import {
   analyticsRollups,
   apiUsageDaily,
   organizationLimitOverrides,
+  webflowConnections,
+  webflowSites,
 } from "../db/schema";
 import { resolveRole } from "@gopaylocal/shared/permissions";
 import { requirePermission } from "../middleware/permissions";
 import { removeApiKeyFromKV } from "../services/banner-cache.service";
 import { removeIntegrationWebhooks } from "../services/integration-webhooks.service";
+import { removeWebflowEverywhere } from "../services/webflow";
 import { errorSummary, pgErrorCode } from "../lib/log";
 import { getMemberProductScope, setMemberProductScope, type ProductScope } from "../lib/product-access";
 import { checkBillingAllowsWorkspaceDelete } from "../lib/workspace-billing";
@@ -267,6 +270,18 @@ app.delete("/v1/teams/:orgId", requirePermission("workspace.delete"), async (c) 
     ).map((r) => r.id);
     const integrationIds = orgIntegrations.map((r) => r.id);
 
+    const [webflow] = await db
+      .select({ accessTokenEnc: webflowConnections.accessTokenEnc })
+      .from(webflowConnections)
+      .where(eq(webflowConnections.organizationId, orgId))
+      .limit(1);
+    const webflowSiteRows = webflow
+      ? await db
+          .select({ siteId: webflowSites.siteId, siteName: webflowSites.siteName })
+          .from(webflowSites)
+          .where(eq(webflowSites.organizationId, orgId))
+      : [];
+
     await db.transaction(async (tx) => {
       await tx.delete(analyticsRollups).where(eq(analyticsRollups.organizationId, orgId));
       await tx.delete(apiUsageDaily).where(eq(apiUsageDaily.organizationId, orgId));
@@ -282,6 +297,8 @@ app.delete("/v1/teams/:orgId", requirePermission("workspace.delete"), async (c) 
       await tx.delete(campaigns).where(eq(campaigns.organizationId, orgId));
       await tx.delete(products).where(eq(products.organizationId, orgId));
       await tx.delete(parityGroups).where(eq(parityGroups.organizationId, orgId));
+      await tx.delete(webflowSites).where(eq(webflowSites.organizationId, orgId));
+      await tx.delete(webflowConnections).where(eq(webflowConnections.organizationId, orgId));
       await tx.delete(apiKeys).where(eq(apiKeys.organizationId, orgId));
       await tx.delete(integrations).where(eq(integrations.organizationId, orgId));
       await tx.delete(organizationLimitOverrides).where(eq(organizationLimitOverrides.organizationId, orgId));
@@ -317,6 +334,10 @@ app.delete("/v1/teams/:orgId", requirePermission("workspace.delete"), async (c) 
         for (const integ of orgIntegrations) {
           await removeIntegrationWebhooks(c.env, integ);
         }
+        // The loader on each Webflow site would keep asking for a deleted key;
+        // remove it and end the token. Never throws; a site Webflow refused is
+        // logged there.
+        if (webflow) await removeWebflowEverywhere(c.env, webflow.accessTokenEnc, webflowSiteRows);
       })(),
     );
 

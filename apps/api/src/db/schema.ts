@@ -253,6 +253,52 @@ export const integrations = pgTable("integrations", {
   updatedAt: t.timestamp("updated_at").defaultNow().notNull(),
 });
 
+// ── Webflow ─────────────────────────────────────────────────────────────────
+// A workspace's authorization of GoPayLocal's Webflow app (routes/webflow.ts):
+// one per workspace, an OAuth access token encrypted like provider keys. It
+// only adds the banner script to the sites its Webflow user chose; it has
+// nothing to do with payments, so it isn't a row in `integrations`.
+export const webflowConnections = pgTable("webflow_connections", {
+  organizationId: t
+    .text("organization_id")
+    .primaryKey()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  accessTokenEnc: t.text("access_token_enc").notNull(),
+  // "active", or "reconnect" once Webflow refused the token (the Webflow user
+  // removed the app, or the token ended): every site call needs a new one.
+  status: t.text("status").$type<"active" | "reconnect">().default("active").notNull(),
+  connectedByUserId: t.text("connected_by_user_id").references(() => users.id, { onDelete: "set null" }),
+  createdAt: t.timestamp("created_at").defaultNow().notNull(),
+  updatedAt: t.timestamp("updated_at").defaultNow().notNull(),
+});
+
+// The Webflow sites GoPayLocal added its banner loader to, and with what: the
+// script on the site carries the public key, product and storage setting as
+// attributes (services/webflow.ts). Kept so the dashboard can list them
+// without a Webflow call per site, and so disconnecting knows what to remove.
+export const webflowSites = pgTable(
+  "webflow_sites",
+  {
+    id: t.text("id").primaryKey(),
+    organizationId: t
+      .text("organization_id")
+      .references(() => organizations.id, { onDelete: "cascade" })
+      .notNull(),
+    siteId: t.text("site_id").notNull(),
+    siteName: t.text("site_name").notNull(),
+    // Null once the key is revoked: the site still has the old key, and the
+    // banner stops there until a new one is chosen.
+    publicKeyId: t.text("public_key_id").references(() => apiKeys.id, { onDelete: "set null" }),
+    productId: t.text("product_id").references(() => products.id, { onDelete: "set null" }),
+    noStorage: t.boolean("no_storage").default(false).notNull(),
+    // The loader version applied (WEBFLOW_LOADER_VERSION when it was applied).
+    scriptVersion: t.text("script_version").notNull(),
+    createdAt: t.timestamp("created_at").defaultNow().notNull(),
+    updatedAt: t.timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [t.uniqueIndex("webflow_sites_org_site_idx").on(table.organizationId, table.siteId)],
+);
+
 // ── Parity Groups ───────────────────────────────────────────────────────────
 
 export const parityGroups = pgTable("parity_groups", {

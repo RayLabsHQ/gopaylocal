@@ -40,6 +40,11 @@ export type Bindings = {
   FX_RATES_URL?: string;
   FX_RATES_FALLBACK_URL?: string;
   FX_EXCLUDED_CURRENCIES?: string;
+  // The Webflow app that adds the banner to Webflow sites (routes/webflow.ts).
+  // Both unset: the Webflow card is hidden and its routes answer 404. Its
+  // redirect URI is APP_BASE_URL + /dashboard/integrations/webflow.
+  WEBFLOW_CLIENT_ID?: string;
+  WEBFLOW_CLIENT_SECRET?: string;
 
   // ── Native Workers Rate Limiting bindings (per-colo) ──────────────────────
   // OPTIONAL on purpose: in local dev and unit tests the binding is not present,

@@ -264,6 +264,10 @@ SELF_HOSTED = "true"
 #                        emails (team invitations, a refused provider key); without it
 #                        invitations are created but no email is sent. Also set
 #                        EMAIL_FROM (above).
+# WEBFLOW_CLIENT_ID      Optional. Your Webflow app, so users can add the banner to their
+# WEBFLOW_CLIENT_SECRET  Webflow sites from the Integrations page. Set both or neither;
+#                        also needs APP_BASE_URL. Redirect URI: APP_BASE_URL +
+#                        /dashboard/integrations/webflow (docs: self-hosting/configuration).
 # DODO_API_KEY           Hosted billing only. Not needed when SELF_HOSTED="true".
 # DODO_WEBHOOK_SECRET    Hosted billing only. Leave unset when self-hosting; the Dodo
 #                        webhook endpoint then rejects every request.

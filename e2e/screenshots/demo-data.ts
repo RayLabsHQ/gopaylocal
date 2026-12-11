@@ -420,3 +420,29 @@ export const apiKeys = [
     createdBy: { id: user.id, name: user.name },
   },
 ];
+
+// ── Webflow ──────────────────────────────────────────────────────────────────
+
+const webflowInstalled = {
+  siteId: "wf_site_shop",
+  siteName: "Acme Shop",
+  publicKeyId: "key_site",
+  productId: "prod_pro",
+  noStorage: false,
+  scriptVersion: "1.0.0",
+  updatedAt: "2026-12-08T10:00:00.000Z",
+};
+
+export const webflowStatus = {
+  available: true,
+  connected: true,
+  status: "active",
+  connectedAt: "2026-12-08T09:55:00.000Z",
+  connectedBy: { id: user.id, name: user.name },
+  sites: [webflowInstalled],
+};
+
+export const webflowSites = [
+  { id: "wf_site_shop", name: "Acme Shop", domains: ["shop.example.com", "acme-shop.webflow.io"], installed: webflowInstalled },
+  { id: "wf_site_docs", name: "Acme Docs", domains: ["acme-docs.webflow.io"], installed: null },
+];
